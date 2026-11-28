@@ -57,6 +57,8 @@ set(OrionEngine_SOURCES
         Sources/Core/Standard/Handle.h
         Sources/Core/Standard/Limits.h
         Sources/Core/Task/Task.h
+        Sources/Core/Task/TaskPool.cpp
+        Sources/Core/Task/TaskPool.h
         Sources/Core/Task/TaskQueue.cpp
         Sources/Core/Task/TaskQueue.h
         Sources/Core/Task/TaskSystem.cpp
