@@ -23,6 +23,7 @@ set(OrionEngine_SOURCES
         Sources/Core/Standard/Containers/Detail/StringFwd.h
         Sources/Core/Standard/Containers/Detail/VectorBase.h
         Sources/Core/Standard/Containers/Array.h
+        Sources/Core/Standard/Containers/Bitset.h
         Sources/Core/Standard/Containers/Function.h
         Sources/Core/Standard/Containers/HashMap.h
         Sources/Core/Standard/Containers/Optional.h
