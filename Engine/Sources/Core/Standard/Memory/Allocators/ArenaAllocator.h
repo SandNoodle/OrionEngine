@@ -53,10 +53,10 @@ namespace Orion::Engine::Memory
 		/// @warning Does not de-allocate memory blocks!
 		void FreeAll() noexcept;
 
-		/// @brief Returns the amount of bytes that this container currently stores.
+		/// @brief Returns the amount of bytes that this allocator currently stores.
 		[[nodiscard]] SizeType Size() const noexcept;
 
-		/// @brief Returns the maximum amount of bytes that can be currently stored in this container.
+		/// @brief Returns the maximum amount of bytes that can be currently stored in this allocator.
 		[[nodiscard]] SizeType Capacity() const noexcept;
 	};
 	static_assert(AllocatorKind<ArenaAllocator>,
