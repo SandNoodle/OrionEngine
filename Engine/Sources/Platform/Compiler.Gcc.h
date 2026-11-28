@@ -248,6 +248,36 @@ namespace Orion::Engine::Platform::Compiler
 	namespace Math
 	{
 		template <typename T>
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Int32 PopCount(T value) noexcept
+		{
+			return __builtin_popcountg(value);
+		}
+
+		template <typename T>
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Int32 CountLeadingZeroes(T value, Int32 fallback_value) noexcept
+		{
+			return __builtin_clzg(value, fallback_value);
+		}
+
+		template <typename T>
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Int32 CountTrailingZeroes(T value, Int32 fallback_value) noexcept
+		{
+			return __builtin_ctzg(value, fallback_value);
+		}
+
+		template <typename T>
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Int32 CountLeadingOnes(T value, Int32 fallback_value) noexcept
+		{
+			return __builtin_clzg(~value, fallback_value);
+		}
+
+		template <typename T>
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Int32 CountTrailingOnes(T value, Int32 fallback_value) noexcept
+		{
+			return __builtin_ctzg(~value, fallback_value);
+		}
+
+		template <typename T>
 		[[nodiscard]] ORION_FORCE_INLINE constexpr T Abs(T v) noexcept
 		{
 			ORION_IGNORE_PARAM(v);

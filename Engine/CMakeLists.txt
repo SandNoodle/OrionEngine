@@ -33,6 +33,7 @@ set(OrionEngine_SOURCES
         Sources/Core/Standard/Containers/String.h
         Sources/Core/Standard/Containers/StringView.h
         Sources/Core/Standard/Containers/Vector.h
+        Sources/Core/Standard/Math/Bit.h
         Sources/Core/Standard/Math/Math.h
         Sources/Core/Standard/Math/Vector.h
         Sources/Core/Standard/Memory/Allocators/Allocator.h

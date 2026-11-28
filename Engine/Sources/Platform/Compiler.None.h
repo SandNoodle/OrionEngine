@@ -37,6 +37,11 @@ namespace Orion::Engine::Platform::Compiler
 #error "Memory::MemoryZero is not implemented for this compiler."
 #error "Memory::MemoryCompare is not implemented for this compiler."
 
+#error "Math::PopCount is not implemented for this compiler."
+#error "Math::CountLeadingZeroes is not implemented for this compiler."
+#error "Math::CountTrailingZeroes is not implemented for this compiler."
+#error "Math::CountLeadingOnes is not implemented for this compiler."
+#error "Math::CountTrailingOnes is not implemented for this compiler."
 #error "Math::Abs is not implemented for this compiler."
 #error "Math::Sin is not implemented for this compiler."
 #error "Math::Cos is not implemented for this compiler."

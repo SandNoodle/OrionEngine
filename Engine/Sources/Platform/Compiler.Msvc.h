@@ -67,6 +67,11 @@ namespace Orion::Engine::Platform::Compiler
 		}
 	}  // namespace Memory
 
+#error "Math::PopCount is not implemented for the MSVC compiler."
+#error "Math::CountLeadingZeroes is not implemented for the MSVC compiler."
+#error "Math::CountTrailingZeroes is not implemented for the MSVC compiler."
+#error "Math::CountLeadingOnes is not implemented for the MSVC compiler."
+#error "Math::CountTrailingOnes is not implemented for the MSVC compiler."
 #error "Math::Abs is not implemented for the MSVC compiler."
 #error "Math::Sin is not implemented for the MSVC compiler."
 #error "Math::Cos is not implemented for the MSVC compiler."

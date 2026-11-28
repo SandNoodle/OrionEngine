@@ -41,6 +41,7 @@ namespace Orion::Engine
 
 		[[nodiscard]] ORION_FORCE_INLINE constexpr ValueType operator[](SizeType index) const noexcept;
 		[[nodiscard]] ORION_FORCE_INLINE constexpr Bool8 operator==(const ThisType& other) const noexcept;
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Bool8 operator!=(const ThisType& other) const noexcept;
 
 		/// @brief Returns (packed) values occupying the internal storage slot, i.e. effectively returns
 		/// sizeof(StorageType) values at once.
@@ -104,6 +105,12 @@ namespace Orion::Engine
 		}
 
 		return Platform::MemoryCompare(_data, other._data, ByteSize()) == 0;
+	}
+
+	template <USize N, BitsetStorageKind T>
+	constexpr auto Bitset<N, T>::operator!=(const ThisType& other) const noexcept -> Bool8
+	{
+		return !(*this == other);
 	}
 
 	template <USize N, BitsetStorageKind T>
