@@ -33,7 +33,7 @@ namespace Orion::Engine
 		static constexpr SizeType k_storage_slot_count = (N + k_storage_slot_byte_size - 1) / k_storage_slot_byte_size;
 
 		private:
-		StorageType _data[k_storage_slot_count];
+		StorageType _data[k_storage_slot_count]{};
 
 		public:
 		constexpr Bitset();
@@ -68,6 +68,89 @@ namespace Orion::Engine
 
 		/// @brief Returns the amount of bytes that this bitset stores.
 		[[nodiscard]] ORION_FORCE_INLINE constexpr SizeType ByteSize() const noexcept;
+	};
+
+	template <BitsetStorageKind T>
+	class Bitset<0, T>
+	{
+		public:
+		using ThisType    = Bitset;
+		using StorageType = T;
+		using ValueType   = Bool8;
+		using SizeType    = USize;
+
+		static constexpr SizeType k_empty_slot_value = NumericLimits<StorageType>::Min();
+		static constexpr SizeType k_full_slot_value  = NumericLimits<StorageType>::Max();
+
+		public:
+		[[nodiscard]] ORION_FORCE_INLINE constexpr ValueType operator[](SizeType index) const noexcept
+		{
+			ORION_IGNORE_PARAM(index);
+			return 0;
+		}
+
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Bool8 operator==(const ThisType& other) const noexcept
+		{
+			ORION_IGNORE_PARAM(other);
+			return true;
+		}
+
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Bool8 operator!=(const ThisType& other) const noexcept
+		{
+			ORION_IGNORE_PARAM(other);
+			return false;
+		}
+
+		/// @brief Returns (packed) values occupying the internal storage slot, i.e. effectively returns
+		/// sizeof(StorageType) values at once.
+		/// @param[IN, REQUIRED] slot_index Index of the slot to acquire.
+		[[nodiscard]] ORION_FORCE_INLINE constexpr StorageType SlotValue(SizeType slot_index) const noexcept
+		{
+			ORION_IGNORE_PARAM(slot_index);
+			return static_cast<StorageType>(0);
+		}
+
+		/// @brief Sets every bit of the bitset with \p value.
+		/// @param[IN, REQUIRED] value Value to set the bitset with (either 1 or 0).
+		ORION_FORCE_INLINE constexpr void Fill(ValueType value) noexcept
+		{
+			ORION_IGNORE_PARAM(value);
+			// No-Op.
+		}
+
+		/// @brief Sets every bit at a given \p index to \p value.
+		/// @param[IN, REQUIRED] index Index of the bit to set.
+		/// @param[IN, REQUIRED] value Value to set at the index (either 1 or 0).
+		ORION_FORCE_INLINE constexpr void Set(SizeType index, ValueType value) noexcept
+		{
+			ORION_IGNORE_PARAM(index);
+			ORION_IGNORE_PARAM(value);
+			// No-Op.
+		}
+
+		/// @brief Verifies if the bitset is empty, i.e. can store only 0 bits.
+		[[nodiscard]] ORION_FORCE_INLINE constexpr Bool8 IsEmpty() const noexcept
+		{
+			return true;
+		}
+
+		/// @brief Returns the amount of bits that can be stored in this bitset.
+		[[nodiscard]] ORION_FORCE_INLINE constexpr SizeType Size() const noexcept
+		{
+			return 0UL;
+		}
+
+		/// @brief Returns the amount of storage 'slots' that this bitset uses to store.
+		[[nodiscard]] ORION_FORCE_INLINE constexpr SizeType SlotCount() const noexcept
+		{
+			return 0UL;
+		}
+
+		/// @brief Returns the amount of bytes that this bitset stores.
+		[[nodiscard]] ORION_FORCE_INLINE constexpr SizeType ByteSize() const noexcept
+		{
+			return 0UL;
+		}
 	};
 
 	// -- Implementation.
