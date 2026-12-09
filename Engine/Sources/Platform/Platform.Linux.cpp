@@ -22,6 +22,10 @@ namespace Orion::Engine::Platform
 		pthread_t handle;
 	};
 
+	struct PlatformMutex
+	{
+	};
+
 	[[nodiscard]] static constexpr CString SanitizePath(StringView path) noexcept
 	{
 		ORION_ASSERT_DEBUG(path.Size() > 0);
@@ -208,9 +212,12 @@ namespace Orion::Engine::Platform
 		ORION_ASSERT_DEBUG(thread_function.IsValid());
 
 		PlatformThreadHandle thread = Memory::AllocateConstruct<PlatformThread>(k_platform_thread_allocator);
-		thread->function            = Move(thread_function);
-		thread->function_user_data  = user_data;
+		if (!thread) [[unlikely]] {
+			return nullptr;
+		}
 
+		thread->function           = Move(thread_function);
+		thread->function_user_data = user_data;
 		if (pthread_create(&thread->handle, nullptr, ThreadFunctionWrapper, thread) != 0) {
 			Memory::FreeDestruct<PlatformThread>(k_platform_thread_allocator, thread);
 			return nullptr;
@@ -250,6 +257,29 @@ namespace Orion::Engine::Platform
 			ORION_NOT_IMPLEMENTED();
 		}
 		return false;
+	}
+
+	PlatformMutexHandle MutexCreate() noexcept
+	{
+		ORION_NOT_IMPLEMENTED();
+	}
+
+	void MutexDestroy(PlatformMutexHandle mutex) noexcept
+	{
+		ORION_IGNORE_PARAM(mutex);
+		ORION_NOT_IMPLEMENTED();
+	}
+
+	Bool8 MutexLock(PlatformMutexHandle mutex) noexcept
+	{
+		ORION_IGNORE_PARAM(mutex);
+		ORION_NOT_IMPLEMENTED();
+	}
+
+	Bool8 MutexUnlock(PlatformMutexHandle mutex) noexcept
+	{
+		ORION_IGNORE_PARAM(mutex);
+		ORION_NOT_IMPLEMENTED();
 	}
 }  // namespace Orion::Engine::Platform
 

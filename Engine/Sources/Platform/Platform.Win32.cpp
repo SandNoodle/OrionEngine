@@ -10,6 +10,7 @@
 #include <handleapi.h>
 #include <memoryapi.h>
 #include <processthreadsapi.h>
+#include <synchapi.h>
 #include <sysinfoapi.h>
 #include <winbase.h>
 
@@ -23,6 +24,11 @@ namespace Orion::Engine::Platform
 		void* function_user_data;
 		HANDLE handle;
 		DWORD index;
+	};
+
+	struct PlatformMutex
+	{
+		HANDLE handle;
 	};
 
 	[[nodiscard]] static constexpr CString SanitizePath(StringView path, StringView suffix = StringView()) noexcept
@@ -286,9 +292,13 @@ namespace Orion::Engine::Platform
 		ORION_ASSERT_DEBUG(thread_function.IsValid());
 
 		PlatformThreadHandle thread = Memory::AllocateConstruct<PlatformThread>(k_platform_thread_allocator);
-		thread->function            = Move(thread_function);
-		thread->function_user_data  = user_data;
-		thread->handle              = CreateThread(nullptr, 0UL, ThreadFunctionWrapper, thread, 0UL, &thread->index);
+		if (!thread) [[unlikely]] {
+			return nullptr;
+		}
+
+		thread->function           = Move(thread_function);
+		thread->function_user_data = user_data;
+		thread->handle             = CreateThread(nullptr, 0UL, ThreadFunctionWrapper, thread, 0UL, &thread->index);
 		if (!thread->handle) {
 			Memory::FreeDestruct<PlatformThread>(k_platform_thread_allocator, thread);
 			return nullptr;
@@ -298,21 +308,34 @@ namespace Orion::Engine::Platform
 
 	void ThreadDestroy(PlatformThreadHandle thread) noexcept
 	{
-		if (thread && thread->handle) {
-			// NOTE: TerminateThread returns an error code, which we don't handle anyway; perform the cleanup as normal.
-			TerminateThread(thread->handle, ORION_EXIT_SUCCESS);
-			CloseHandle(thread->handle);
-			thread->function           = nullptr;
-			thread->function_user_data = nullptr;
-			thread->handle             = nullptr;
-			Memory::FreeDestruct<PlatformThread>(k_platform_thread_allocator, thread);
+		if (!thread) {
+			return;
 		}
+
+		if (thread->handle) {
+			DWORD thread_exit_code = 0UL;
+			GetExitCodeThread(thread->handle, &thread_exit_code);
+
+			if (thread_exit_code == STILL_ACTIVE) {
+				// NOTE: At this point there's no meaningful way to handle thread's termination failure, so let's just
+				//       ignore it and assume we've succeeded.
+				WINBOOL terminate_result = TerminateThread(thread->handle, ORION_EXIT_SUCCESS);
+				ORION_IGNORE_PARAM(terminate_result);
+			}
+
+			CloseHandle(thread->handle);
+			thread->handle = nullptr;
+		}
+
+		thread->function           = nullptr;
+		thread->function_user_data = nullptr;
+		Memory::FreeDestruct<PlatformThread>(k_platform_thread_allocator, thread);
 	}
 
 	void ThreadJoin(PlatformThreadHandle thread) noexcept
 	{
 		if (thread && thread->handle) {
-			TerminateThread(thread->handle, ORION_EXIT_SUCCESS);
+			WaitForSingleObject(thread->handle, INFINITE);
 			CloseHandle(thread->handle);
 			thread->handle = nullptr;
 		}
@@ -335,6 +358,50 @@ namespace Orion::Engine::Platform
 			DWORD_PTR affinity_mask = affinity;
 			DWORD_PTR result        = SetThreadAffinityMask(thread->handle, affinity_mask);
 			return result > 0;
+		}
+		return false;
+	}
+
+	PlatformMutexHandle MutexCreate() noexcept
+	{
+		PlatformMutexHandle mutex = Memory::AllocateConstruct<PlatformMutex>(k_platform_thread_allocator);
+		if (!mutex) [[unlikely]] {
+			return nullptr;
+		}
+
+		LPSECURITY_ATTRIBUTES security_attributes = nullptr;
+		WINBOOL is_initial_owner                  = false;
+		LPCSTR mutex_name                         = nullptr;
+		mutex->handle                             = CreateMutexA(security_attributes, is_initial_owner, mutex_name);
+		if (!mutex->handle) {
+			return nullptr;
+		}
+
+		return mutex;
+	}
+
+	void MutexDestroy(PlatformMutexHandle mutex) noexcept
+	{
+		if (mutex && mutex->handle) {
+			WaitForSingleObject(mutex->handle, INFINITE);
+			CloseHandle(mutex->handle);
+			mutex->handle = nullptr;
+			Memory::FreeDestruct(k_platform_thread_allocator, mutex);
+		}
+	}
+
+	Bool8 MutexLock(PlatformMutexHandle mutex) noexcept
+	{
+		if (mutex && mutex->handle) {
+			return WaitForSingleObject(mutex->handle, INFINITE) == WAIT_OBJECT_0;
+		}
+		return false;
+	}
+
+	Bool8 MutexUnlock(PlatformMutexHandle mutex) noexcept
+	{
+		if (mutex && mutex->handle) {
+			return ReleaseMutex(mutex->handle) != 0;
 		}
 		return false;
 	}

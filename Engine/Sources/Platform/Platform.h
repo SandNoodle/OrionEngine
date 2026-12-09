@@ -56,6 +56,9 @@ namespace Orion::Engine::Platform
 	/// @brief Pointer to a function to be executed by the PlatformThread.
 	using PlatformThreadFn = Function<void(void*)>;
 
+	/// @brief Represents a handle to a platform's mutex primitive.
+	ORION_DEFINE_OPAQUE_HANDLE(PlatformMutex)
+
 	/// @brief Queries and returns capabilities of the underlying platform.
 	[[nodiscard]] PlatformInfo GetPlatformInfo() noexcept;
 
@@ -108,28 +111,48 @@ namespace Orion::Engine::Platform
 	/// @brief Queries the underling platform and creates new thread that runs \p thread_function.
 	/// @param[IN, REQUIRED] thread_function Function to be called on the thread.
 	/// @param[IN, OPTIONAL] user_data User data that will be passed as an argument to the \p thread_function.
-	/// @warning DO NOT USE DIRECTLY! All thread calls should be handled through the Thread::Thread class.
+	/// @warning DO NOT USE DIRECTLY! All threaded calls should be handled through the TaskSystem.
 	[[nodiscard]] PlatformThreadHandle ThreadCreate(PlatformThreadFn thread_function, void* user_data) noexcept;
 
 	/// @brief Queries the underlying platform and destroys a given \p thread.
 	/// @param[IN, REQUIRED] thread Thread to destroy.
-	/// @warning DO NOT USE DIRECTLY! All thread calls should be handled through the Thread::Thread class.
+	/// @warning DO NOT USE DIRECTLY! All threaded calls should be handled through the TaskSystem.
 	void ThreadDestroy(PlatformThreadHandle thread) noexcept;
 
 	/// @brief Queries the underlying platform and joins a given \p thread.
 	/// @param[IN, REQUIRED] thread Thread to join.
-	/// @warning DO NOT USE DIRECTLY! All thread calls should be handled through the Thread::Thread class.
+	/// @warning DO NOT USE DIRECTLY! All threaded calls should be handled through the TaskSystem.
 	void ThreadJoin(PlatformThreadHandle thread) noexcept;
 
 	/// @brief Queries the underlying platform and detaches a given \p thread.
 	/// @param[IN, REQUIRED] thread Thread to detach.
-	/// @warning DO NOT USE DIRECTLY! All thread calls should be handled through the Thread::Thread class.
+	/// @warning DO NOT USE DIRECTLY! All threaded calls should be handled through the TaskSystem.
 	void ThreadDetach(PlatformThreadHandle thread) noexcept;
 
 	/// @brief Queries the underlying platform and sets affinity of a given \p thread.
 	/// @param[IN, REQUIRED] thread Thread of which to set the affinity.
 	/// @param[IN, REQUIRED] affinity Affinity to set.
 	/// @return Returns true if the operation succeeded, false otherwise.
-	/// @warning DO NOT USE DIRECTLY! All thread calls should be handled through the Thread::Thread class.
+	/// @warning DO NOT USE DIRECTLY! All threaded calls should be handled through the TaskSystem.
 	[[nodiscard]] Bool8 ThreadSetAffinity(PlatformThreadHandle thread, USize affinity) noexcept;
+
+	/// @brief Queries the underlying platform and creates a new mutex primitive.
+	/// @warning DO NOT USE DIRECTLY! All mutex operations should be handled through the Mutex class.
+	[[nodiscard]] PlatformMutexHandle MutexCreate() noexcept;
+
+	/// @brief Queries the underlying platform and creates a new mutex primitive.
+	/// @param[IN, REQUIRED] mutex Mutex to be destroyed.
+	/// @warning DO NOT USE DIRECTLY! All mutex operations should be handled through the Mutex class.
+	void MutexDestroy(PlatformMutexHandle mutex) noexcept;
+
+	/// @brief Queries the underlying platform and locks a mutex primitive.
+	/// Blocks the calling thread until the call succeeds.
+	/// @param[IN, REQUIRED] mutex Mutex to be locked.
+	/// @return Returns true if the operation succeeded, false otherwise.
+	[[nodiscard]] Bool8 MutexLock(PlatformMutexHandle mutex) noexcept;
+
+	/// @brief Queries the underlying platform and unlocks the mutex primitive.
+	/// @param[IN, REQUIRED] mutex Mutex to be locked.
+	/// @return Returns true if the operation succeeded, false otherwise.
+	[[nodiscard]] Bool8 MutexUnlock(PlatformMutexHandle mutex) noexcept;
 }  // namespace Orion::Engine::Platform
