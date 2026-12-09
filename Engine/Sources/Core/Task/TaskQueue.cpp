@@ -13,7 +13,7 @@ namespace Orion::Engine::Task
 			return false;
 		}
 
-		USizeType slot_index = static_cast<USizeType>(bottom_index % k_queue_capacity);
+		USizeType slot_index = static_cast<USizeType>(bottom_index) % k_queue_capacity;
 		_tasks[slot_index].Store(task, Thread::MemoryOrder::Relaxed);
 		Thread::AtomicThreadFence(Thread::MemoryOrder::Release);
 		_bottom.Store(bottom_index + 1L, Thread::MemoryOrder::Relaxed);
@@ -35,7 +35,7 @@ namespace Orion::Engine::Task
 			return nullptr;
 		}
 
-		USizeType slot_index = static_cast<USizeType>(bottom_index % k_queue_capacity);
+		USizeType slot_index = static_cast<USizeType>(bottom_index) % k_queue_capacity;
 		TaskHandle task      = _tasks[slot_index].Load(Thread::MemoryOrder::Relaxed);
 
 		if (top_index != bottom_index) {
@@ -66,7 +66,7 @@ namespace Orion::Engine::Task
 
 		// NOTE: Other thieves (worker threads) may attempt stealing a task we are eyeballing, we must race them for it.
 		//       If it was successfully prevented from being stolen, then move top one slot over, otherwise do nothing.
-		USizeType slot_index      = static_cast<USizeType>(top_index % k_queue_capacity);
+		USizeType slot_index      = static_cast<USizeType>(top_index) % k_queue_capacity;
 		TaskHandle task           = _tasks[slot_index].Load(Thread::MemoryOrder::Relaxed);
 		Bool8 is_steal_successful = _top.CompareExchangeStrong(
 			top_index, top_index + 1L, Thread::MemoryOrder::SequentiallyConsistent, Thread::MemoryOrder::Relaxed);

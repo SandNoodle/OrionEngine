@@ -24,12 +24,12 @@ namespace Orion::Engine::Task
 		static constexpr SizeType k_queue_capacity = 1024L;
 
 		private:
-		using TaskBuffer = Array<Thread::Atomic<TaskHandle>, k_queue_capacity>;
+		using TaskArray = Array<Thread::Atomic<TaskHandle>, k_queue_capacity>;
 
 		private:
 		alignas(ORION_PLATFORM_CACHE_SIZE) Thread::Atomic<SizeType> _top{ 0 };
 		alignas(ORION_PLATFORM_CACHE_SIZE) Thread::Atomic<SizeType> _bottom{ 0 };
-		alignas(ORION_PLATFORM_CACHE_SIZE) TaskBuffer _tasks{ nullptr };
+		alignas(ORION_PLATFORM_CACHE_SIZE) TaskArray _tasks{ nullptr };
 
 		public:
 		TaskQueue()                          = default;
