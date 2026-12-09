@@ -4,6 +4,7 @@
 
 #include "Core/Standard/Containers/Array.h"
 #include "Core/Standard/Containers/Bitset.h"
+#include "Core/Standard/Threads/Mutex.h"
 #include "Core/Task/Task.h"
 
 namespace Orion::Engine::Task
@@ -24,6 +25,7 @@ namespace Orion::Engine::Task
 		private:
 		StorageOccupancyType _storage_occupancy{};
 		StorageType _storage{};
+		Thread::Mutex _storage_occupancy_mutex;
 
 		public:
 		TaskPool()                = default;

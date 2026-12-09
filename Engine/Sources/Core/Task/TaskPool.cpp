@@ -1,5 +1,6 @@
 #include "Core/Task/TaskPool.h"
 
+#include "Core/Log/Logger.h"
 #include "Core/Standard/Limits.h"
 #include "Core/Standard/Math/Bit.h"
 
@@ -8,6 +9,11 @@ namespace Orion::Engine::Task
 	TaskHandle TaskPool::Allocate() noexcept
 	{
 		static constexpr SizeType k_invalid_slot_index = NumericLimits<SizeType>::Max();
+
+		if (!_storage_occupancy_mutex.Lock()) {
+			ORION_LOG_ERROR("[TaskSystem] Failed to lock a mutex for TaskPool, Task won't be allocated.");
+			return nullptr;
+		}
 
 		SizeType slot_index = k_invalid_slot_index;
 		for (USize index = 0; index < _storage_occupancy.SlotCount(); ++index) {
@@ -25,8 +31,14 @@ namespace Orion::Engine::Task
 		StorageOccupancyType::StorageType occupancy_slot       = _storage_occupancy.SlotValue(slot_index);
 		StorageOccupancyType::SizeType occupancy_index_in_slot = Math::CountTrailingOnes(occupancy_slot);
 		SizeType actual_storage_index = slot_index * _storage_occupancy.SlotCount() + occupancy_index_in_slot;
-
 		_storage_occupancy.Set(actual_storage_index, true);
+
+		if (!_storage_occupancy_mutex.Unlock()) {
+			ORION_LOG_ERROR("[TaskSystem] Failed to unlock a mutex for TaskPool.");
+			_storage_occupancy.Set(actual_storage_index, true);
+			return nullptr;
+		}
+
 		Memory::DefaultConstructItems(&_storage[actual_storage_index], 1);
 
 		return &_storage[actual_storage_index];

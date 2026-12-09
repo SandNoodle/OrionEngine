@@ -13,6 +13,9 @@ namespace Orion::Engine::Task
 	/// @brief Represents an execution status of a given Task.
 	enum class TaskState : UInt8
 	{
+		/// @brief Task was just created and is not scheduled for worker to pick it up.
+		Created,
+
 		/// @brief Task is waiting for worker to pick it up.
 		Pending,
 
@@ -46,6 +49,6 @@ namespace Orion::Engine::Task
 	struct alignas(ORION_PLATFORM_CACHE_SIZE) Task
 	{
 		TaskFunction function{ nullptr };
-		Thread::Atomic<TaskState> state{ TaskState::Pending };
+		Thread::Atomic<TaskState> state{ TaskState::Created };
 	};
 }  // namespace Orion::Engine::Task
