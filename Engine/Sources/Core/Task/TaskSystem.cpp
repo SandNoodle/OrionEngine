@@ -7,6 +7,14 @@
 
 namespace Orion::Engine::Task
 {
+	// TODO(SandNoodle): As of writing this comment (2026-12-10), this version of the TaskSystem is quite barebones and
+	//                   severally limited. There are several things to be implemented (in a non-exhaustive list):
+	//                   1. Waiting on Tasks.
+	//                   2. Schedule Task to be deleted at the end of the frame after it finished executing.
+	//                   3. Nesting of Tasks - a Task cannot schedule a Task.
+	//                   4. Tasks dependencies.
+	//                   5. TaskPipes (a chained group of Tasks executed on the same worker thread; name pending).
+
 	// NOLINTNEXTLINE(readability-identifier-naming)
 	static Console::AutoConsoleVariable<Bool8> CVAR_TaskSystemInitialized(
 		"Engine.Task.Initialized",

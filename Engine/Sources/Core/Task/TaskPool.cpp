@@ -52,8 +52,20 @@ namespace Orion::Engine::Task
 
 		SizeType task_index = static_cast<USize>(task - _storage.Data());
 
-		Memory::DestructItems(task, 1);
+		if (!_storage_occupancy_mutex.Lock()) {
+			ORION_LOG_ERROR("[TaskSystem] Failed to lock a mutex for TaskPool, Task won't be deallocated.");
+			return;
+		}
+
 		_storage_occupancy.Set(task_index, false);
+
+		if (!_storage_occupancy_mutex.Unlock()) {
+			ORION_LOG_ERROR("[TaskSystem] Failed to unlock a mutex for TaskPool, Task won't be deallocated.");
+			_storage_occupancy.Set(task_index, true);
+			return;
+		}
+
+		Memory::DestructItems(task, 1);
 		task = nullptr;  // Invalidate the handle.
 	}
 
