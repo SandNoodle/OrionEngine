@@ -77,15 +77,15 @@ set(OrionEngine_SOURCES
         Sources/Platform/Graphics/Vulkan/RenderDeviceVk.cpp
         Sources/Platform/Graphics/Vulkan/RenderDeviceVk.h
         Sources/Platform/Graphics/RenderDevice.h
-        Sources/Platform/Compiler.Clang.h
-        Sources/Platform/Compiler.Gcc.h
+        Sources/Platform/Internal/Compiler.Clang.h
+        Sources/Platform/Internal/Compiler.Gcc.h
+        Sources/Platform/Internal/Compiler.Msvc.h
+        Sources/Platform/Internal/Compiler.None.h
+        Sources/Platform/Internal/Platform.Android.cpp
+        Sources/Platform/Internal/Platform.Linux.cpp
+        Sources/Platform/Internal/Platform.Win32.cpp
         Sources/Platform/Compiler.h
-        Sources/Platform/Compiler.Msvc.h
-        Sources/Platform/Compiler.None.h
         Sources/Platform/Memory.h
-        Sources/Platform/Platform.Android.cpp
-        Sources/Platform/Platform.Linux.cpp
-        Sources/Platform/Platform.Win32.cpp
         Sources/Platform/Platform.h
         Sources/OrionConfig.h
         Sources/EngineEntry.cpp

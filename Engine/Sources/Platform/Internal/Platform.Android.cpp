@@ -1,4 +1,5 @@
 #if defined(ORION_PLATFORM_ANDROID)
+#include "Platform/Platform.h"
 
 #include "Core/Assert.h"
 

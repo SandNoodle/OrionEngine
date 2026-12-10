@@ -3,14 +3,14 @@
 #include "OrionEngine.h"
 
 #if defined(ORION_COMPILER_CLANG)
-#include "Compiler.Clang.h"
+#include "Platform/Internal/Compiler.Clang.h"
 
 #elif defined(ORION_COMPILER_GCC)
-#include "Compiler.Gcc.h"
+#include "Platform/Internal/Compiler.Gcc.h"
 
 #elif defined(ORION_COMPILER_MSVC)
-#include "Compiler.Msvc.h"
+#include "Platform/Internal/Compiler.Msvc.h"
 
 #else
-#include "Compiler.None.h"
+#include "Platform/Internal/Compiler.None.h"
 #endif
