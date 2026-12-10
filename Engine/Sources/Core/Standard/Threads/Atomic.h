@@ -823,7 +823,17 @@ namespace Orion::Engine::Thread
 		return Platform::Compiler::Atomic::AtomicIsLockFree<T>(ptr);
 	}
 
-	/// @brief TODO
+	/// @brief Atomically compares the dereferenced value of `\p ptr` with that of \p expected_value.
+	/// If those are bitwise-equal, replaces the former with \p desired_value (performs read-modify-write
+	/// operation). Otherwise, after the atomic operation is completed, copy the value loaded during the atomic
+	/// compare to \p expected_value (performs load operation).
+	/// @see https://en.cppreference.com/cpp/atomic/atomic/compare_exchange
+	/// @param[IN, REQUIRED] ptr Pointer to a variable to atomically compare exchange weak.
+	/// @param[IN, REQUIRED] expected_value Reference to the value expected to be found in the atomic object.
+	/// @param[IN, REQUIRED] desired_value The value to be stored in the atomic object if the value is expected.
+	/// @param[IN, REQUIRED] success_order Memory synchronization for the read-modify-write operation if the
+	/// comparison succeeds.
+	/// @param[IN, REQUIRED] failure_order Memory synchronization for the load operation if the comparison fails.
 	template <typename T>
 	[[nodiscard]] ORION_FORCE_INLINE Bool8 AtomicCompareExchangeWeak(volatile T* ptr,
 	                                                                 T& expected_value,
@@ -838,7 +848,17 @@ namespace Orion::Engine::Thread
 		                                                                EnumAsUnderlyingType(failure_order));
 	}
 
-	/// @brief TODO
+	/// @brief Atomically compares the dereferenced value of `\p ptr` with that of \p expected_value.
+	/// If those are bitwise-equal, replaces the former with \p desired_value (performs read-modify-write
+	/// operation). Otherwise, after the atomic operation is completed, copy the value loaded during the atomic
+	/// compare to \p expected_value (performs load operation).
+	/// @see https://en.cppreference.com/cpp/atomic/atomic/compare_exchange
+	/// @param[IN, REQUIRED] ptr Pointer to a variable to atomically compare exchange strong.
+	/// @param[IN, REQUIRED] expected_value Reference to the value expected to be found in the atomic object.
+	/// @param[IN, REQUIRED] desired_value The value to be stored in the atomic object if the value is expected.
+	/// @param[IN, REQUIRED] success_order Memory synchronization for the read-modify-write operation if the
+	/// comparison succeeds.
+	/// @param[IN, REQUIRED] failure_order Memory synchronization for the load operation if the comparison fails.
 	template <typename T>
 	[[nodiscard]] ORION_FORCE_INLINE Bool8 AtomicCompareExchangeStrong(volatile T* ptr,
 	                                                                   T& expected_value,
@@ -853,7 +873,9 @@ namespace Orion::Engine::Thread
 		                                                                  EnumAsUnderlyingType(failure_order));
 	}
 
-	/// @brief TODO
+	/// @brief Establishes memory synchronization ordering of non-atomic and relaxed atomic accesses, as instructed by
+	/// \p order, without an associated atomic operation.
+	/// @param[IN, REQUIRED] order Memory ordering for this fence.
 	ORION_FORCE_INLINE void AtomicThreadFence(MemoryOrder order) noexcept
 	{
 		Platform::Compiler::Atomic::AtomicThreadFence(EnumAsUnderlyingType(order));
