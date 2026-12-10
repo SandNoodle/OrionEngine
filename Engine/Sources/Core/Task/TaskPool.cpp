@@ -1,8 +1,8 @@
 #include "Core/Task/TaskPool.h"
 
 #include "Core/Log/Logger.h"
-#include "Core/Standard/Limits.h"
 #include "Core/Standard/Math/Bit.h"
+#include "Core/Standard/Math/Limits.h"
 
 namespace Orion::Engine::Task
 {

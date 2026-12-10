@@ -34,6 +34,7 @@ set(OrionEngine_SOURCES
         Sources/Core/Standard/Containers/StringView.h
         Sources/Core/Standard/Containers/Vector.h
         Sources/Core/Standard/Math/Bit.h
+        Sources/Core/Standard/Math/Limits.h
         Sources/Core/Standard/Math/Math.h
         Sources/Core/Standard/Math/Vector.h
         Sources/Core/Standard/Memory/Allocators/Allocator.h
@@ -56,7 +57,6 @@ set(OrionEngine_SOURCES
         Sources/Core/Standard/Utility/Swap.h
         Sources/Core/Standard/EnumFlag.h
         Sources/Core/Standard/Handle.h
-        Sources/Core/Standard/Limits.h
         Sources/Core/Task/Task.h
         Sources/Core/Task/TaskPool.cpp
         Sources/Core/Task/TaskPool.h

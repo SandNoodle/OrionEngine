@@ -5,7 +5,7 @@
 #include "Core/Assert.h"
 #include "Core/Standard/Algorithms/Hash.h"
 #include "Core/Standard/Containers/Detail/StringFwd.h"
-#include "Core/Standard/Limits.h"
+#include "Core/Standard/Math/Limits.h"
 #include "Core/Standard/Math/Math.h"
 #include "Core/Standard/Utility/StringUtils.h"
 #include "Platform/Memory.h"

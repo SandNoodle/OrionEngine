@@ -4,7 +4,7 @@
 
 #include "Core/Assert.h"
 #include "Core/Standard/Containers/Array.h"
-#include "Core/Standard/Limits.h"
+#include "Core/Standard/Math/Limits.h"
 #include "Core/Standard/Traits/TypeComparison.h"
 
 namespace Orion::Engine
