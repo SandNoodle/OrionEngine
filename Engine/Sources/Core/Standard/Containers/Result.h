@@ -11,12 +11,12 @@
 
 namespace Orion::Engine
 {
-	namespace Detail
+	namespace Internal
 	{
 		/// @brief Concept that defines types supported by the Result type.
 		template <typename T, typename E>
 		concept ResultKind = !IsLValueReference<T> && !IsLValueReference<E> && !IsSame<T, E>;
-	}  // namespace Detail
+	}  // namespace Internal
 
 	/// @brief Represents generic Error type.
 	class Error final
@@ -42,7 +42,7 @@ namespace Orion::Engine
 	/// @tparam T Expected type to be stored.
 	/// @tparam E Error type to be stored, if expected type is not present.
 	template <typename T, typename E = Error>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	class [[nodiscard]] Result final
 	{
 		public:
@@ -141,37 +141,37 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr Result<T, E>::Result() noexcept : _value(ValueType()), _has_value(true)
 	{
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr Result<T, E>::Result(const ValueType& value) noexcept : _value(value), _has_value(true)
 	{
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr Result<T, E>::Result(ValueType&& value) noexcept : _value(Move(value)), _has_value(true)
 	{
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr Result<T, E>::Result(const ErrorType& error) noexcept : _error(error), _has_value(false)
 	{
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr Result<T, E>::Result(ErrorType&& error) noexcept : _error(Move(error)), _has_value(false)
 	{
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr Result<T, E>::Result(const Result& other) noexcept : _has_value(other._has_value)
 	{
 		if (_has_value) {
@@ -182,7 +182,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr Result<T, E>::Result(Result&& other) noexcept : _has_value(other._has_value)
 	{
 		if (_has_value) {
@@ -193,7 +193,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr Result<T, E>::~Result() noexcept
 	{
 		if (_has_value) {
@@ -204,7 +204,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr auto Result<T, E>::operator=(ValueType&& value) noexcept -> Result&
 	{
 		if (_has_value) {
@@ -218,7 +218,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr auto Result<T, E>::operator=(const ValueType& value) noexcept -> Result&
 	{
 		if (_has_value) {
@@ -232,7 +232,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr auto Result<T, E>::operator=(ErrorType&& error) noexcept -> Result&
 	{
 		if (_has_value) {
@@ -246,7 +246,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr auto Result<T, E>::operator=(const ErrorType& error) noexcept -> Result&
 	{
 		if (_has_value) {
@@ -260,7 +260,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr auto Result<T, E>::operator=(const Result& other) noexcept -> Result&
 	{
 		if (this != &other) {
@@ -280,7 +280,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr auto Result<T, E>::operator=(Result&& other) noexcept -> Result&
 	{
 		if (this != &other) {
@@ -300,7 +300,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	ORION_FORCE_INLINE constexpr auto Result<T, E>::operator*() & noexcept -> ValueType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -308,7 +308,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	ORION_FORCE_INLINE constexpr auto Result<T, E>::operator*() const& noexcept -> const ValueType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -316,7 +316,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	ORION_FORCE_INLINE constexpr auto Result<T, E>::operator*() && noexcept -> ValueType&&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -324,7 +324,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	ORION_FORCE_INLINE constexpr auto Result<T, E>::operator*() const&& noexcept -> const ValueType&&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -332,7 +332,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	ORION_FORCE_INLINE constexpr auto Result<T, E>::operator->() noexcept -> ValueType*
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -340,7 +340,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	ORION_FORCE_INLINE constexpr auto Result<T, E>::operator->() const noexcept -> const ValueType*
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -348,21 +348,21 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr auto Result<T, E>::IsValue() const noexcept -> Bool8
 	{
 		return _has_value;
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	constexpr auto Result<T, E>::IsError() const noexcept -> Bool8
 	{
 		return !_has_value;
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::Value() const noexcept -> const ValueType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -370,7 +370,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::Value() noexcept -> ValueType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -378,21 +378,21 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::ValueOr(const ValueType& value) noexcept -> ValueType
 	{
 		return _has_value ? _value : value;
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::ValueOr(ValueType&& value) noexcept -> ValueType
 	{
 		return _has_value ? _value : value;
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::ValueOr(const ValueType& value) const noexcept
 		-> ValueType
 	{
@@ -400,28 +400,28 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::ValueOr(ValueType&& value) const noexcept -> ValueType
 	{
 		return _has_value ? _value : value;
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::ValueOrDefault() noexcept -> ValueType
 	{
 		return _has_value ? _value : ValueType();
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::ValueOrDefault() const noexcept -> ValueType
 	{
 		return _has_value ? _value : ValueType();
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::Error() const noexcept -> const ErrorType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(!_has_value);
@@ -429,7 +429,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T, typename E>
-		requires(Detail::ResultKind<T, E>)
+		requires(Internal::ResultKind<T, E>)
 	[[nodiscard]] ORION_FORCE_INLINE constexpr auto Result<T, E>::Error() noexcept -> ErrorType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(!_has_value);

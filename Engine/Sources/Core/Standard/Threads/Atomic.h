@@ -826,10 +826,10 @@ namespace Orion::Engine::Thread
 	/// @brief TODO
 	template <typename T>
 	[[nodiscard]] ORION_FORCE_INLINE Bool8 AtomicCompareExchangeWeak(volatile T* ptr,
-	                                                             T& expected_value,
-	                                                             T desired_value,
-	                                                             MemoryOrder success_order,
-	                                                             MemoryOrder failure_order) noexcept
+	                                                                 T& expected_value,
+	                                                                 T desired_value,
+	                                                                 MemoryOrder success_order,
+	                                                                 MemoryOrder failure_order) noexcept
 	{
 		return Platform::Compiler::Atomic::AtomicCompareExchangeWeak<T>(ptr,
 		                                                                expected_value,
@@ -841,10 +841,10 @@ namespace Orion::Engine::Thread
 	/// @brief TODO
 	template <typename T>
 	[[nodiscard]] ORION_FORCE_INLINE Bool8 AtomicCompareExchangeStrong(volatile T* ptr,
-	                                                               T& expected_value,
-	                                                               T desired_value,
-	                                                               MemoryOrder success_order,
-	                                                               MemoryOrder failure_order) noexcept
+	                                                                   T& expected_value,
+	                                                                   T desired_value,
+	                                                                   MemoryOrder success_order,
+	                                                                   MemoryOrder failure_order) noexcept
 	{
 		return Platform::Compiler::Atomic::AtomicCompareExchangeStrong<T>(ptr,
 		                                                                  expected_value,

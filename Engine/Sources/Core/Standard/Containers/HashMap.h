@@ -15,7 +15,7 @@
 
 namespace Orion::Engine
 {
-	namespace Detail
+	namespace Internal
 	{
 		/// @brief Actual storage type for a single HashMap's key-value pair.
 		template <typename T1, typename T2>
@@ -81,7 +81,7 @@ namespace Orion::Engine
 			constexpr void NextElement() noexcept;
 			constexpr void PreviousElement() noexcept;
 		};
-	}  // namespace Detail
+	}  // namespace Internal
 
 	/// @brief Represents a type-safe container capable of holding key-value pairs with unique keys.
 	/// @warning Implemented as an open-addressing hashmap - insertion and deletion of elements will invalidate existing
@@ -100,7 +100,7 @@ namespace Orion::Engine
 	class HashMap
 	{
 		private:
-		using StorageType = Detail::HashMapElementStorage<Key, Value>;
+		using StorageType = Internal::HashMapElementStorage<Key, Value>;
 
 		public:
 		using ThisType           = HashMap;
@@ -114,8 +114,8 @@ namespace Orion::Engine
 		using ConstPointerType   = const ValueType*;
 		using ReferenceType      = ValueType&;
 		using ConstReferenceType = const ValueType&;
-		using IteratorType       = Detail::HashMapIterator<false, KeyType, ValueType>;
-		using ConstIteratorType  = Detail::HashMapIterator<true, KeyType, ValueType>;
+		using IteratorType       = Internal::HashMapIterator<false, KeyType, ValueType>;
+		using ConstIteratorType  = Internal::HashMapIterator<true, KeyType, ValueType>;
 
 		static constexpr SizeType k_initial_bucket_count = 16UL;
 		static constexpr Float64 k_desired_load_factor   = 0.8;
@@ -209,7 +209,7 @@ namespace Orion::Engine
 	};
 
 	// -- Implementation.
-	namespace Detail
+	namespace Internal
 	{
 		template <Bool8 IsConst, typename Key, typename Value>
 		constexpr HashMapIterator<IsConst, Key, Value>::HashMapIterator(StorageType* data,
@@ -302,7 +302,7 @@ namespace Orion::Engine
 		{
 			ORION_NOT_IMPLEMENTED();
 		}
-	}  // namespace Detail
+	}  // namespace Internal
 
 	template <typename Key, typename Value, typename Hash, auto Predicate, Memory::AllocatorKind Allocator>
 	constexpr HashMap<Key, Value, Hash, Predicate, Allocator>::HashMap(SizeType initial_buckets,

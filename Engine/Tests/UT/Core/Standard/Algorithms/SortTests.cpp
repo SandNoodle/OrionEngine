@@ -33,7 +33,7 @@ namespace Orion::Engine::UT
 			Array arr = { Value<T>(9), Value<T>(0), Value<T>(2), Value<T>(5), Value<T>(3) };
 			Algorithm::Quicksort(arr.Data(), arr.Size(), Algorithm::Less<typename decltype(arr)::ValueType>);
 			static constexpr Array k_expected_array
-				= { Value<T>(0), Value<T>(2), Value<T>(3), Value<T>(5), Value<T>(9) };
+			    = { Value<T>(0), Value<T>(2), Value<T>(3), Value<T>(5), Value<T>(9) };
 			EXPECT_EQ(arr, k_expected_array);
 		}
 
@@ -41,7 +41,7 @@ namespace Orion::Engine::UT
 			Array arr = { Value<T>(3), Value<T>(9), Value<T>(0), Value<T>(2), Value<T>(3) };
 			Algorithm::Quicksort(arr.Data(), arr.Size(), Algorithm::LessEqual<typename decltype(arr)::ValueType>);
 			static constexpr Array k_expected_array
-				= { Value<T>(0), Value<T>(2), Value<T>(3), Value<T>(3), Value<T>(9) };
+			    = { Value<T>(0), Value<T>(2), Value<T>(3), Value<T>(3), Value<T>(9) };
 			EXPECT_EQ(arr, k_expected_array);
 		}
 
@@ -49,7 +49,7 @@ namespace Orion::Engine::UT
 			Array arr = { Value<T>(9), Value<T>(0), Value<T>(2), Value<T>(5), Value<T>(3) };
 			Algorithm::Quicksort(arr.Data(), arr.Size(), Algorithm::Greater<typename decltype(arr)::ValueType>);
 			static constexpr Array k_expected_array
-				= { Value<T>(9), Value<T>(5), Value<T>(3), Value<T>(2), Value<T>(0) };
+			    = { Value<T>(9), Value<T>(5), Value<T>(3), Value<T>(2), Value<T>(0) };
 			EXPECT_EQ(arr, k_expected_array);
 		}
 
@@ -57,7 +57,7 @@ namespace Orion::Engine::UT
 			Array arr = { Value<T>(3), Value<T>(9), Value<T>(0), Value<T>(2), Value<T>(3) };
 			Algorithm::Quicksort(arr.Data(), arr.Size(), Algorithm::GreaterEqual<typename decltype(arr)::ValueType>);
 			static constexpr Array k_expected_array
-				= { Value<T>(9), Value<T>(3), Value<T>(3), Value<T>(2), Value<T>(0) };
+			    = { Value<T>(9), Value<T>(3), Value<T>(3), Value<T>(2), Value<T>(0) };
 			EXPECT_EQ(arr, k_expected_array);
 		}
 
@@ -65,7 +65,7 @@ namespace Orion::Engine::UT
 			Array arr = { Value<T>(3), Value<T>(9), Value<T>(3), Value<T>(0), Value<T>(9) };
 			Algorithm::Quicksort(arr.Data(), arr.Size(), Algorithm::Equal<typename decltype(arr)::ValueType>);
 			static constexpr Array k_expected_array
-				= { Value<T>(9), Value<T>(9), Value<T>(3), Value<T>(3), Value<T>(0) };
+			    = { Value<T>(9), Value<T>(9), Value<T>(3), Value<T>(3), Value<T>(0) };
 			EXPECT_EQ(arr, k_expected_array);
 		}
 
@@ -73,7 +73,7 @@ namespace Orion::Engine::UT
 			Array arr = { Value<T>(3), Value<T>(9), Value<T>(3), Value<T>(0), Value<T>(9) };
 			Algorithm::Quicksort(arr.Data(), arr.Size(), Algorithm::NotEqual<typename decltype(arr)::ValueType>);
 			static constexpr Array k_expected_array
-				= { Value<T>(3), Value<T>(3), Value<T>(0), Value<T>(9), Value<T>(9) };
+			    = { Value<T>(3), Value<T>(3), Value<T>(0), Value<T>(9), Value<T>(9) };
 			EXPECT_EQ(arr, k_expected_array);
 		}
 	}

@@ -12,7 +12,7 @@
 
 namespace Orion::Engine
 {
-	namespace Detail
+	namespace Internal
 	{
 		/// @brief StringView is a class that enables lightweight view into some sequence of the characters (in a given
 		/// encoding).
@@ -97,13 +97,13 @@ namespace Orion::Engine
 			private:
 			[[nodiscard]] constexpr Int32 DoCompare(const ThisType& other) const noexcept;
 		};
-	}  // namespace Detail
+	}  // namespace Internal
 
 	// -- Type aliases.
-	using StringView      = Detail::StringViewBase<Detail::StringEncoding::ANSI>;
-	using StringViewUTF8  = Detail::StringViewBase<Detail::StringEncoding::UTF8>;
-	using StringViewUTF16 = Detail::StringViewBase<Detail::StringEncoding::UTF16>;
-	using StringViewUTF32 = Detail::StringViewBase<Detail::StringEncoding::UTF32>;
+	using StringView      = Internal::StringViewBase<Internal::StringEncoding::ANSI>;
+	using StringViewUTF8  = Internal::StringViewBase<Internal::StringEncoding::UTF8>;
+	using StringViewUTF16 = Internal::StringViewBase<Internal::StringEncoding::UTF16>;
+	using StringViewUTF32 = Internal::StringViewBase<Internal::StringEncoding::UTF32>;
 
 	// -- Hash.
 	namespace Algorithm
@@ -131,7 +131,7 @@ namespace Orion::Engine
 	}  // namespace Algorithm
 
 	// -- Implementation.
-	namespace Detail
+	namespace Internal
 	{
 		template <StringEncoding T>
 		ORION_FORCE_INLINE constexpr StringViewBase<T>::StringViewBase(CString str) noexcept
@@ -365,5 +365,5 @@ namespace Orion::Engine
 			SizeType size_in_bytes = Math::Min(Size(), other.Size()) * sizeof(CharType);
 			return Platform::MemoryCompare(Data(), other.Data(), size_in_bytes);
 		}
-	}  // namespace Detail
+	}  // namespace Internal
 }  // namespace Orion::Engine

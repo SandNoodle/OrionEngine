@@ -10,7 +10,7 @@
 
 namespace Orion::Engine
 {
-	namespace Detail
+	namespace Internal
 	{
 		template <typename T>
 		concept OptionalKind = !IsLValueReference<T> && !IsSame<T, void>;
@@ -20,16 +20,16 @@ namespace Orion::Engine
 		{
 			constexpr explicit OptionalNull(UInt8) {}
 		};
-	}  // namespace Detail
+	}  // namespace Internal
 
-	static constexpr Detail::OptionalNull k_null_option = Detail::OptionalNull{ 0 };
+	static constexpr Internal::OptionalNull k_null_option = Internal::OptionalNull{ 0 };
 
 	/// @brief Represents a type-safe nullable value.
 	/// In reality, it's just a thin wrapper around C-styled union, with additional member for differentiation which
 	/// value type is present.
 	/// @tparam T Type to be stored.
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	class Optional final
 	{
 		public:
@@ -42,7 +42,7 @@ namespace Orion::Engine
 		private:
 		union
 		{
-			Detail::OptionalNull _null_value;
+			Internal::OptionalNull _null_value;
 			ValueType _value;
 		};
 		Bool8 _has_value;
@@ -51,7 +51,7 @@ namespace Orion::Engine
 		constexpr Optional() noexcept;
 		constexpr Optional(const ValueType& value) noexcept;
 		constexpr Optional(ValueType&& value) noexcept;
-		constexpr Optional(Detail::OptionalNull);
+		constexpr Optional(Internal::OptionalNull);
 		constexpr Optional(const Optional&) noexcept;
 		constexpr Optional(Optional&&) noexcept;
 		constexpr ~Optional();
@@ -97,31 +97,31 @@ namespace Orion::Engine
 
 	// -- Implementation.
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr Optional<T>::Optional() noexcept : _value(ValueType()), _has_value(true)
 	{
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr Optional<T>::Optional(const ValueType& value) noexcept : _value(value), _has_value(true)
 	{
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr Optional<T>::Optional(ValueType&& value) noexcept : _value(Move(value)), _has_value(true)
 	{
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
-	constexpr Optional<T>::Optional(Detail::OptionalNull) : _null_value(k_null_option), _has_value(false)
+		requires(Internal::OptionalKind<T>)
+	constexpr Optional<T>::Optional(Internal::OptionalNull) : _null_value(k_null_option), _has_value(false)
 	{
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr Optional<T>::Optional(const Optional& other) noexcept : _has_value(other._has_value)
 	{
 		if (_has_value) {
@@ -132,7 +132,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr Optional<T>::Optional(Optional&& other) noexcept : _has_value(other._has_value)
 	{
 		if (_has_value) {
@@ -143,7 +143,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr Optional<T>::~Optional()
 	{
 		if (_has_value) {
@@ -152,7 +152,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr auto Optional<T>::operator=(ValueType&& value) noexcept -> Optional&
 	{
 		if (_has_value) {
@@ -164,7 +164,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr auto Optional<T>::operator=(const ValueType& value) noexcept -> Optional&
 	{
 		if (_has_value) {
@@ -176,7 +176,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr auto Optional<T>::operator=(const Optional& other) noexcept -> Optional&
 	{
 		if (this != &other) {
@@ -194,7 +194,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	constexpr auto Optional<T>::operator=(Optional&& other) noexcept -> Optional&
 	{
 		if (this != &other) {
@@ -212,7 +212,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::operator*() & noexcept -> ReferenceType
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -220,7 +220,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::operator*() const& noexcept -> ConstReferenceType
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -228,7 +228,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::operator*() && noexcept -> ValueType&&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -236,7 +236,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::operator*() const&& noexcept -> const ValueType&&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -244,7 +244,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::operator->() noexcept -> PointerType
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -252,7 +252,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::operator->() const noexcept -> ConstPointerType
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -260,21 +260,21 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::IsValue() const noexcept -> Bool8
 	{
 		return _has_value;
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::IsNull() const noexcept -> Bool8
 	{
 		return !_has_value;
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::Value() const noexcept -> const ValueType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -282,7 +282,7 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::Value() noexcept -> ValueType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(_has_value);
@@ -290,42 +290,42 @@ namespace Orion::Engine
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::ValueOr(const ValueType& value) noexcept -> ValueType
 	{
 		return _has_value ? _value : value;
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::ValueOr(ValueType&& value) noexcept -> ValueType
 	{
 		return _has_value ? _value : value;
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::ValueOr(const ValueType& value) const noexcept -> ValueType
 	{
 		return _has_value ? _value : value;
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::ValueOr(ValueType&& value) const noexcept -> ValueType
 	{
 		return _has_value ? _value : value;
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::ValueOrDefault() noexcept -> ValueType
 	{
 		return _has_value ? _value : ValueType();
 	}
 
 	template <typename T>
-		requires(Detail::OptionalKind<T>)
+		requires(Internal::OptionalKind<T>)
 	ORION_FORCE_INLINE constexpr auto Optional<T>::ValueOrDefault() const noexcept -> ValueType
 	{
 		return _has_value ? _value : ValueType();

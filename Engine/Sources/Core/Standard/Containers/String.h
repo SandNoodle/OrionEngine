@@ -11,7 +11,7 @@
 
 namespace Orion::Engine
 {
-	namespace Detail
+	namespace Internal
 	{
 		/// @brief String is a class that stores and allows manipulation of continuous sequence of characters in a given
 		/// encoding.
@@ -110,13 +110,13 @@ namespace Orion::Engine
 			///@}
 			// NOLINTEND(readability-identifier-naming)
 		};
-	}  // namespace Detail
+	}  // namespace Internal
 
 	// -- Type aliases.
-	using String      = Detail::StringBase<Detail::StringEncoding::ANSI>;
-	using StringUTF8  = Detail::StringBase<Detail::StringEncoding::UTF8>;
-	using StringUTF16 = Detail::StringBase<Detail::StringEncoding::UTF16>;
-	using StringUTF32 = Detail::StringBase<Detail::StringEncoding::UTF32>;
+	using String      = Internal::StringBase<Internal::StringEncoding::ANSI>;
+	using StringUTF8  = Internal::StringBase<Internal::StringEncoding::UTF8>;
+	using StringUTF16 = Internal::StringBase<Internal::StringEncoding::UTF16>;
+	using StringUTF32 = Internal::StringBase<Internal::StringEncoding::UTF32>;
 
 	// -- Hash.
 	namespace Algorithm
@@ -144,8 +144,8 @@ namespace Orion::Engine
 	}  // namespace Algorithm
 
 	// -- Implementation.
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr Detail::StringBase<T, Allocator>::StringBase(CString str) noexcept : BaseType()
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr Internal::StringBase<T, Allocator>::StringBase(CString str) noexcept : BaseType()
 	{
 		SizeType size = StringLength<T>(str);
 		BaseType::AddZeroed(size);
@@ -154,8 +154,8 @@ namespace Orion::Engine
 		}
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr Detail::StringBase<T, Allocator>::StringBase(ConstPointerType data, SizeType size) noexcept : BaseType()
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr Internal::StringBase<T, Allocator>::StringBase(ConstPointerType data, SizeType size) noexcept : BaseType()
 	{
 		ORION_ASSERT_DEBUG_SLOW(data);
 		BaseType::AddZeroed(size);
@@ -164,56 +164,56 @@ namespace Orion::Engine
 		}
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr Detail::StringBase<T, Allocator>::StringBase(ConstPointerType begin, ConstPointerType end) noexcept
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr Internal::StringBase<T, Allocator>::StringBase(ConstPointerType begin, ConstPointerType end) noexcept
 		: BaseType(begin, end)
 	{
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	ORION_FORCE_INLINE constexpr auto Detail::StringBase<T, Allocator>::operator==(const ThisType& other) const noexcept
-		-> Bool8
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	ORION_FORCE_INLINE constexpr auto Internal::StringBase<T, Allocator>::operator==(
+		const ThisType& other) const noexcept -> Bool8
 	{
 		return BaseType::operator==(other);
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	ORION_FORCE_INLINE constexpr auto Detail::StringBase<T, Allocator>::operator!=(const ThisType& other) const noexcept
-		-> Bool8
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	ORION_FORCE_INLINE constexpr auto Internal::StringBase<T, Allocator>::operator!=(
+		const ThisType& other) const noexcept -> Bool8
 	{
 		return BaseType::operator!=(other);
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	ORION_FORCE_INLINE constexpr auto Detail::StringBase<T, Allocator>::operator<(const ThisType& other) const noexcept
-		-> Bool8
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	ORION_FORCE_INLINE constexpr auto Internal::StringBase<T, Allocator>::operator<(
+		const ThisType& other) const noexcept -> Bool8
 	{
 		return BaseType::operator<(other);
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	ORION_FORCE_INLINE constexpr auto Detail::StringBase<T, Allocator>::operator<=(const ThisType& other) const noexcept
-		-> Bool8
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	ORION_FORCE_INLINE constexpr auto Internal::StringBase<T, Allocator>::operator<=(
+		const ThisType& other) const noexcept -> Bool8
 	{
 		return BaseType::operator<=(other);
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	ORION_FORCE_INLINE constexpr auto Detail::StringBase<T, Allocator>::operator>(const ThisType& other) const noexcept
-		-> Bool8
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	ORION_FORCE_INLINE constexpr auto Internal::StringBase<T, Allocator>::operator>(
+		const ThisType& other) const noexcept -> Bool8
 	{
 		return BaseType::operator>(other);
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	ORION_FORCE_INLINE constexpr auto Detail::StringBase<T, Allocator>::operator>=(const ThisType& other) const noexcept
-		-> Bool8
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	ORION_FORCE_INLINE constexpr auto Internal::StringBase<T, Allocator>::operator>=(
+		const ThisType& other) const noexcept -> Bool8
 	{
 		return BaseType::operator>=(other);
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::Append(WideCharType character) noexcept -> ThisType&
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::Append(WideCharType character) noexcept -> ThisType&
 	{
 		if constexpr (IsSame<CharType, WideCharType>) {
 			this->Add(character);
@@ -226,8 +226,8 @@ namespace Orion::Engine
 		return *this;
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::Append(CString str) noexcept -> ThisType&
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::Append(CString str) noexcept -> ThisType&
 	{
 		SizeType str_size       = StringLength<T>(str);
 		SizeType current_offset = BaseType::Size();
@@ -238,21 +238,21 @@ namespace Orion::Engine
 		return *this;
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::Append(ReadonlySpan<CharType> view) noexcept -> ThisType&
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::Append(ReadonlySpan<CharType> view) noexcept -> ThisType&
 	{
 		return AppendRange(view.begin(), view.end());
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::Append(StringViewBase<T> view) noexcept -> ThisType&
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::Append(StringViewBase<T> view) noexcept -> ThisType&
 	{
 		return AppendRange(view.begin(), view.end());
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::AppendRange(ConstPointerType begin, ConstPointerType end) noexcept
-		-> ThisType&
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::AppendRange(ConstPointerType begin,
+	                                                               ConstPointerType end) noexcept -> ThisType&
 	{
 		ORION_ASSERT_DEBUG_SLOW(begin);
 		ORION_ASSERT_DEBUG_SLOW(end);
@@ -261,8 +261,8 @@ namespace Orion::Engine
 		return *this;
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::GetChar(SizeType index) const noexcept -> WideCharType
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::GetChar(SizeType index) const noexcept -> WideCharType
 	{
 		ORION_ASSERT_DEBUG_SLOW(index < Length());
 		if constexpr (IsSame<CharType, WideCharType>) {
@@ -284,20 +284,20 @@ namespace Orion::Engine
 		}
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::Size() const noexcept -> SizeType
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::Size() const noexcept -> SizeType
 	{
 		return BaseType::Size();
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::Length() const noexcept -> SizeType
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::Length() const noexcept -> SizeType
 	{
 		return StringLength<T>(BaseType::begin(), BaseType::end());
 	}
 
-	template <Detail::StringEncoding T, Memory::AllocatorKind Allocator>
-	constexpr auto Detail::StringBase<T, Allocator>::Hash() const noexcept -> HashType
+	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
+	constexpr auto Internal::StringBase<T, Allocator>::Hash() const noexcept -> HashType
 	{
 		return FNV1AHash<CharType, HashType>(Data(), Size());
 	}

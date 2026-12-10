@@ -7,7 +7,7 @@ namespace Orion::Engine::UT
 	using StringViewTestTypes = ::testing::Types<StringView, StringViewUTF8, StringViewUTF16, StringViewUTF32>;
 
 	static constexpr CString k_cstring_literal    = "Some C-styled string literal.";
-	static constexpr USize k_cstring_literal_size = StringLength<Detail::StringEncoding::ANSI>(k_cstring_literal);
+	static constexpr USize k_cstring_literal_size = StringLength<Internal::StringEncoding::ANSI>(k_cstring_literal);
 
 	namespace
 	{

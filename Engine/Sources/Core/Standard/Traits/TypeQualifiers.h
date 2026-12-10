@@ -2,7 +2,7 @@
 
 namespace Orion::Engine
 {
-	namespace Detail
+	namespace Internal
 	{
 		// clang-format off
 		template <typename T> struct RemoveReference { using Type = T; };
@@ -92,23 +92,23 @@ namespace Orion::Engine
 		template <typename R, typename... Args> struct Decay<R(Args...)> { using Type = R (*)(Args...); };
 		template <typename R, typename... Args> struct Decay<R(Args..., ...)> { using Type = R (*)(Args..., ...); };
 		// clang-format on
-	}  // namespace Detail
+	}  // namespace Internal
 
 	/// @brief Attempts to remove a reference qualifier from a given type (if present).
 	template <typename T>
-	using RemoveReference = Detail::RemoveReference<T>::Type;
+	using RemoveReference = Internal::RemoveReference<T>::Type;
 
 	/// @brief Attempts to remove a const qualifier from a given type (if present).
 	template <typename T>
-	using RemoveConst = Detail::RemoveConst<T>::Type;
+	using RemoveConst = Internal::RemoveConst<T>::Type;
 
 	/// @brief Attempts to remove a volatile qualifier from a given type (if present).
 	template <typename T>
-	using RemoveVolatile = Detail::RemoveVolatile<T>::Type;
+	using RemoveVolatile = Internal::RemoveVolatile<T>::Type;
 
 	/// @brief Attempts to remove both const and volatile qualifiers from a type (if present).
 	template <typename T>
-	using RemoveConstVolatile = Detail::RemoveConstVolatile<T>::Type;
+	using RemoveConstVolatile = Internal::RemoveConstVolatile<T>::Type;
 
 	/// @brief Attempts to remove const, volatile and reference qualifiers from a type (if present).
 	template <typename T>
@@ -116,51 +116,51 @@ namespace Orion::Engine
 
 	/// @brief Attempts to remove a pointer from a type (if present).
 	template <typename T>
-	using RemovePointer = Detail::RemovePointer<T>::Type;
+	using RemovePointer = Internal::RemovePointer<T>::Type;
 
 	/// @brief Attempts to add const qualifier to a type (if possible).
 	template <typename T>
-	using AddConst = Detail::AddConst<T>::Type;
+	using AddConst = Internal::AddConst<T>::Type;
 
 	/// @brief Attempts to add volatile qualifier to a type (if possible).
 	template <typename T>
-	using AddVolatile = Detail::AddVolatile<T>::Type;
+	using AddVolatile = Internal::AddVolatile<T>::Type;
 
 	/// @brief Attempts to add both const and volatile qualifiers to a type (if possible).
 	template <typename T>
-	using AddConstVolatile = Detail::AddConstVolatile<T>::Type;
+	using AddConstVolatile = Internal::AddConstVolatile<T>::Type;
 
 	/// @brief Attempts to convert type to a L-Value reference (if possible).
 	template <typename T>
-	using AddLValueReference = Detail::AddLValueReference<T>::Type;
+	using AddLValueReference = Internal::AddLValueReference<T>::Type;
 
 	/// @brief Attempts to convert type to a R-Value reference (if possible).
 	template <typename T>
-	using AddRValueReference = Detail::AddRValueReference<T>::Type;
+	using AddRValueReference = Internal::AddRValueReference<T>::Type;
 
 	// NOLINTBEGIN(readability-identifier-naming)
 	/// @brief Checks if a given type is an L-Value reference, evaluating to `true` if it is.
 	template <class T>
-	inline constexpr bool IsLValueReference = Detail::IsLValueReference<T>;
+	inline constexpr bool IsLValueReference = Internal::IsLValueReference<T>;
 
 	/// @brief Checks if a given type is an R-Value reference, evaluating to `true` if it is.
 	template <class T>
-	inline constexpr bool IsRValueReference = Detail::IsRValueReference<T>;
+	inline constexpr bool IsRValueReference = Internal::IsRValueReference<T>;
 
 	/// @brief Checks if a given type is a volatile or const volatile type, evaluating to `true` if it is.
 	template <class T>
-	inline constexpr bool IsVolatile = Detail::IsVolatile<T>;
+	inline constexpr bool IsVolatile = Internal::IsVolatile<T>;
 
 	/// @brief Checks if a given type is a const or const volatile type, evaluating to `true` if it is.
 	template <class T>
-	inline constexpr bool IsConst = Detail::IsConst<T>;
+	inline constexpr bool IsConst = Internal::IsConst<T>;
 
 	/// @brief Checks if a given type is a pointer type, evaluating to `true` if it is.
 	template <typename T>
-	inline constexpr bool IsPointer = Detail::IsPointer<T>;
+	inline constexpr bool IsPointer = Internal::IsPointer<T>;
 	// NOLINTEND(readability-identifier-naming)
 
 	/// @brief Attempts to perform type conversions to the ones performed when passing function arguments by value.
 	template <typename T>
-	using Decay = Detail::Decay<T>::Type;
+	using Decay = Internal::Decay<T>::Type;
 }  // namespace Orion::Engine

@@ -4,7 +4,7 @@
 
 #include "Core/Standard/Memory/Allocators/Allocator.h"
 
-namespace Orion::Engine::Detail
+namespace Orion::Engine::Internal
 {
 	/// @brief Represents encoding used when storing the String type.
 	enum class StringEncoding : UInt8
@@ -64,4 +64,4 @@ namespace Orion::Engine::Detail
 		using CharType     = Char32;
 		using WideCharType = Char32;
 	};
-}  // namespace Orion::Engine::Detail
+}  // namespace Orion::Engine::Internal

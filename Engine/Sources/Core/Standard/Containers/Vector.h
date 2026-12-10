@@ -18,10 +18,10 @@ namespace Orion::Engine
 	/// @tparam T Type to be stored.
 	/// @tparam Allocator Allocator to be used with the Vector that will perform all the allocations.
 	template <typename T, Memory::AllocatorKind Allocator = Memory::PlatformAllocator>
-	class Vector : public Detail::VectorBase<T, Allocator>
+	class Vector : public Internal::VectorBase<T, Allocator>
 	{
 		public:
-		using BaseType           = Detail::VectorBase<T, Allocator>;
+		using BaseType           = Internal::VectorBase<T, Allocator>;
 		using ValueType          = BaseType::ValueType;
 		using SizeType           = BaseType::SizeType;
 		using AllocatorType      = BaseType::AllocatorType;

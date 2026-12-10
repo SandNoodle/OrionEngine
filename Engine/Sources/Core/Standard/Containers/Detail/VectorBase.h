@@ -7,7 +7,7 @@
 #include "Core/Standard/Memory/Allocators/Allocator.h"
 #include "Core/Standard/Utility/MathUtils.h"
 
-namespace Orion::Engine::Detail
+namespace Orion::Engine::Internal
 {
 	/// @brief Base class for all vector types - it's only concern is to perform memory operations (allocations;
 	/// deallocations).
@@ -115,4 +115,4 @@ namespace Orion::Engine::Detail
 		_data     = new_data;
 		_capacity = new_capacity;
 	}
-}  // namespace Orion::Engine::Detail
+}  // namespace Orion::Engine::Internal

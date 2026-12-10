@@ -36,18 +36,18 @@ namespace Orion::Engine::Platform::Compiler
 	template <typename T>
 	inline constexpr bool IsFunction = __is_function(T);
 
-	namespace Detail
+	namespace Internal
 	{
 		template <typename T>
 		struct UnderlyingType
 		{
 			using Type = __underlying_type(T);
 		};
-	}  // namespace Detail
+	}  // namespace Internal
 
 	template <typename T>
 		requires(IsEnum<T>)
-	using UnderlyingType = Detail::UnderlyingType<T>::Type;
+	using UnderlyingType = Internal::UnderlyingType<T>::Type;
 	// NOLINTEND(readability-identifier-naming)
 
 	namespace Atomic

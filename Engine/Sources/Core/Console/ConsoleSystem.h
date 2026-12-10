@@ -291,10 +291,10 @@ namespace Orion::Engine::Console
 	                                                                         CString usage,
 	                                                                         ConsoleVariableFlags flags) noexcept
 		: _console_variable(ConsoleSystem::Get().RegisterConsoleVariable(StringView(name),
-	                                                                     Move(default_value),
-	                                                                     StringView(description),
-	                                                                     StringView(usage),
-	                                                                     flags))
+		                                                                 Move(default_value),
+		                                                                 StringView(description),
+		                                                                 StringView(usage),
+		                                                                 flags))
 	{
 	}
 

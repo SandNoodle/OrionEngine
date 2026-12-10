@@ -8,7 +8,7 @@
 
 namespace Orion::Engine
 {
-	namespace Detail
+	namespace Internal
 	{
 		template <typename T>
 		concept VoidKind = SameAs<T, void>;
@@ -55,7 +55,7 @@ namespace Orion::Engine
 		concept IntegerKind = SignedIntegerKind<T>    //
 		                   || UnsignedIntegerKind<T>  //
 			;
-	}  // namespace Detail
+	}  // namespace Internal
 
 	/// @brief Concept that is satisfied by C-styled enum and C++ enum class types.
 	template <typename T>
@@ -78,31 +78,31 @@ namespace Orion::Engine
 
 	/// @brief Concept that is satisfied by a void type (possibly CV-qualified).
 	template <typename T>
-	concept VoidKind = Detail::VoidKind<RemoveConstVolatile<T>>;
+	concept VoidKind = Internal::VoidKind<RemoveConstVolatile<T>>;
 
 	/// @brief Concept that is satisfied by a byte types (possibly CV-qualified).
 	template <typename T>
-	concept ByteKind = Detail::ByteKind<RemoveConstVolatile<T>>;
+	concept ByteKind = Internal::ByteKind<RemoveConstVolatile<T>>;
 
 	/// @brief Concept that is satisfied by a boolean types (possibly CV-qualified).
 	template <typename T>
-	concept BooleanKind = Detail::BooleanKind<RemoveConstVolatile<T>>;
+	concept BooleanKind = Internal::BooleanKind<RemoveConstVolatile<T>>;
 
 	/// @brief Concept that is satisfied by a character types (possibly CV-qualified).
 	template <typename T>
-	concept CharacterKind = Detail::CharacterKind<RemoveConstVolatile<T>>;
+	concept CharacterKind = Internal::CharacterKind<RemoveConstVolatile<T>>;
 
 	/// @brief Concept that is satisfied by a floating point types (possibly CV-qualified).
 	template <typename T>
-	concept FloatingPointKind = Detail::FloatingPointKind<RemoveConstVolatile<T>>;
+	concept FloatingPointKind = Internal::FloatingPointKind<RemoveConstVolatile<T>>;
 
 	/// @brief Concept that is satisfied by a signed integer types (possibly CV-qualified).
 	template <typename T>
-	concept SignedIntegerKind = Detail::SignedIntegerKind<RemoveConstVolatile<T>>;
+	concept SignedIntegerKind = Internal::SignedIntegerKind<RemoveConstVolatile<T>>;
 
 	/// @brief Concept that is satisfied by a unsigned integer types (possibly CV-qualified).
 	template <typename T>
-	concept UnsignedIntegerKind = Detail::UnsignedIntegerKind<RemoveConstVolatile<T>>;
+	concept UnsignedIntegerKind = Internal::UnsignedIntegerKind<RemoveConstVolatile<T>>;
 
 	/// @brief Concept that is satisfied by a integer types (both signed and unsigned; possibly CV-qualified).
 	template <typename T>

@@ -102,14 +102,14 @@ namespace Orion::Engine::Platform::FileSystem
 	{
 		static constexpr CString k_list_path = "./LocalStorageTestFiles/List";
 		static constexpr Array k_file_names  = { "./LocalStorageTestFiles/List/1",
-			                                     "./LocalStorageTestFiles/List/2",
-			                                     "./LocalStorageTestFiles/List/3",
-			                                     "./LocalStorageTestFiles/List/Sub/4",
-			                                     "./LocalStorageTestFiles/List/Sub/Sub/5" };
+		                                         "./LocalStorageTestFiles/List/2",
+		                                         "./LocalStorageTestFiles/List/3",
+		                                         "./LocalStorageTestFiles/List/Sub/4",
+		                                         "./LocalStorageTestFiles/List/Sub/Sub/5" };
 
 		// Verify that the destination directory does not contain ANY files beforehand.
 		Vector<StorageStatInfo> pre_creation_files
-			= _storage_provider.List(StringView(k_list_path), StorageListOption::NonRecursive);
+		    = _storage_provider.List(StringView(k_list_path), StorageListOption::NonRecursive);
 		ASSERT_EQ(pre_creation_files.Size(), 0UL);
 		for (USize index = 0; index < k_file_names.Size(); ++index) {
 			IOResult<StorageStatInfo> stat_result = _storage_provider.Stat(StringView(k_file_names[index]));
@@ -125,7 +125,7 @@ namespace Orion::Engine::Platform::FileSystem
 
 		// List all files (non-recursively) in the base directory (only 3 should be visible).
 		Vector<StorageStatInfo> post_creation_files
-			= _storage_provider.List(StringView(k_list_path), StorageListOption::NonRecursive);
+		    = _storage_provider.List(StringView(k_list_path), StorageListOption::NonRecursive);
 		ASSERT_FALSE(post_creation_files.IsEmpty());
 		ASSERT_EQ(post_creation_files.Size(), 3UL);
 
@@ -153,14 +153,14 @@ namespace Orion::Engine::Platform::FileSystem
 	{
 		static constexpr CString k_list_path = "./LocalStorageTestFiles/List_Recursive";
 		static constexpr Array k_file_names  = { "./LocalStorageTestFiles/List_Recursive/1",
-			                                     "./LocalStorageTestFiles/List_Recursive/2",
-			                                     "./LocalStorageTestFiles/List_Recursive/3",
-			                                     "./LocalStorageTestFiles/List_Recursive/Sub/4",
-			                                     "./LocalStorageTestFiles/List_Recursive/Sub/Sub/5" };
+		                                         "./LocalStorageTestFiles/List_Recursive/2",
+		                                         "./LocalStorageTestFiles/List_Recursive/3",
+		                                         "./LocalStorageTestFiles/List_Recursive/Sub/4",
+		                                         "./LocalStorageTestFiles/List_Recursive/Sub/Sub/5" };
 
 		// Verify that the destination directory does not contain ANY files beforehand.
 		Vector<StorageStatInfo> pre_creation_files
-			= _storage_provider.List(StringView(k_list_path), StorageListOption::Recursive);
+		    = _storage_provider.List(StringView(k_list_path), StorageListOption::Recursive);
 		ASSERT_EQ(pre_creation_files.Size(), 0UL);
 		for (USize index = 0; index < k_file_names.Size(); ++index) {
 			IOResult<StorageStatInfo> stat_result = _storage_provider.Stat(StringView(k_file_names[index]));
@@ -176,7 +176,7 @@ namespace Orion::Engine::Platform::FileSystem
 
 		// List all files (non-recursively) in the base directory (only 3 should be visible).
 		Vector<StorageStatInfo> post_creation_files
-			= _storage_provider.List(StringView(k_list_path), StorageListOption::Recursive);
+		    = _storage_provider.List(StringView(k_list_path), StorageListOption::Recursive);
 		ASSERT_FALSE(post_creation_files.IsEmpty());
 		ASSERT_EQ(post_creation_files.Size(), 5UL);
 

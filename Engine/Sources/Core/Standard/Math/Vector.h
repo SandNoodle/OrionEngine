@@ -6,7 +6,7 @@
 
 namespace Orion::Engine::Math
 {
-	namespace Detail
+	namespace Internal
 	{
 		/// @brief TODO
 		/// @tparma T TODO
@@ -88,7 +88,7 @@ namespace Orion::Engine::Math
 			[[nodiscard]] constexpr ReferenceType operator[](SizeType index) noexcept;
 			[[nodiscard]] constexpr ValueType operator[](SizeType index) const noexcept;
 		};
-	}  // namespace Detail
+	}  // namespace Internal
 
 	/// @brief TODO
 #define ORION_MATH_VECTOR_TYPE_LIST \
@@ -109,15 +109,15 @@ namespace Orion::Engine::Math
 	ORION_MATH_VECTOR_TYPE(Float32) \
 	ORION_MATH_VECTOR_TYPE(Float64)
 
-#define ORION_MATH_VECTOR_TYPE(type)            \
-	using type##x2 = Detail::Vector2Base<type>; \
-	using type##x3 = Detail::Vector3Base<type>; \
-	using type##x4 = Detail::Vector4Base<type>;
+#define ORION_MATH_VECTOR_TYPE(type)              \
+	using type##x2 = Internal::Vector2Base<type>; \
+	using type##x3 = Internal::Vector3Base<type>; \
+	using type##x4 = Internal::Vector4Base<type>;
 	ORION_MATH_VECTOR_TYPE_LIST
 #undef ORION_MATH_VECTOR_TYPE
 
 	// -- Implementation.
-	namespace Detail
+	namespace Internal
 	{
 		template <typename T>
 		constexpr auto Vector2Base<T>::operator[](SizeType index) noexcept -> ReferenceType
@@ -160,5 +160,5 @@ namespace Orion::Engine::Math
 			ORION_ASSERT_DEBUG_SLOW(index < 4);
 			return _data[index];
 		}
-	}  // namespace Detail
+	}  // namespace Internal
 }  // namespace Orion::Engine::Math

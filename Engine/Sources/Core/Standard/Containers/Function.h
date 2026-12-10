@@ -18,7 +18,7 @@ namespace Orion::Engine
 	template <typename T, USize StorageSize, typename R, typename... Args>
 	concept FunctionCallableKind = !IsSame<Decay<T>, Function<R(Args...), StorageSize>>;
 
-	namespace Detail
+	namespace Internal
 	{
 		/// @brief Represents a helper structure, that guarantees the correct alignment of the stored callable.
 		/// @details Inspired by eastl::function's implementation.
@@ -86,7 +86,7 @@ namespace Orion::Engine
 
 			ReturnType Call(Args... args) noexcept override;
 		};
-	}  // namespace Detail
+	}  // namespace Internal
 
 	/// @brief Represents a general-purpose function wrapper capable of storing any callable object (functions, member
 	/// functions, etc.) in a typesafe manner.
@@ -102,8 +102,8 @@ namespace Orion::Engine
 		using SizeType   = USize;
 
 		private:
-		using StorageType  = Detail::FunctionStorage<StorageSize>;
-		using CallableType = Detail::IFunctionCallable<ReturnType, Args...>;
+		using StorageType  = Internal::FunctionStorage<StorageSize>;
+		using CallableType = Internal::IFunctionCallable<ReturnType, Args...>;
 
 		private:
 		StorageType _storage;
@@ -132,7 +132,7 @@ namespace Orion::Engine
 	};
 
 	// -- Implementation.
-	namespace Detail
+	namespace Internal
 	{
 		template <typename Functor, typename R, typename... Args>
 		template <typename Fn>
@@ -145,7 +145,7 @@ namespace Orion::Engine
 		{
 			return fn(Forward<Args>(args)...);
 		}
-	}  // namespace Detail
+	}  // namespace Internal
 
 	template <typename R, typename... Args, USize StorageSize>
 	Function<R(Args...), StorageSize>::Function(NullPtr null_ptr) noexcept : _callable(null_ptr)
@@ -157,7 +157,7 @@ namespace Orion::Engine
 		requires(FunctionCallableKind<Fn, StorageSize, R, Args...>)
 	Function<R(Args...), StorageSize>::Function(Fn&& fn) noexcept
 	{
-		using FunctionCallable = Detail::FunctionCallable<Decay<Fn>, R, Args...>;
+		using FunctionCallable = Internal::FunctionCallable<Decay<Fn>, R, Args...>;
 		static_assert(sizeof(FunctionCallable) <= StorageSize,
 		              "Callable object cannot be stored, because it is too large.");
 		Memory::ConstructItem(&_storage, FunctionCallable(Forward<Fn>(fn)));

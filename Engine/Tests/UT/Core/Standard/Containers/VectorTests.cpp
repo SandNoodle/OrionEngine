@@ -49,15 +49,15 @@ namespace Orion::Engine::UT
 		}
 
 		ASSERT_EQ(expected.Size(), result.Size())
-			<< "Expected size: " << expected.Size() << ", but got: " << result.Size();
+		    << "Expected size: " << expected.Size() << ", but got: " << result.Size();
 		ASSERT_EQ(expected.ByteSize(), result.ByteSize())
-			<< "Expected byte size: " << expected.ByteSize() << ", but got: " << result.ByteSize();
+		    << "Expected byte size: " << expected.ByteSize() << ", but got: " << result.ByteSize();
 
 		for (USize index = 0; index < Size; ++index) {
 			EXPECT_EQ(expected[index], result[index])
-				<< "(operator[]) Expected: " << expected[index] << " but got: " << result[index];
+			    << "(operator[]) Expected: " << expected[index] << " but got: " << result[index];
 			EXPECT_EQ(*(expected.Data() + index), *(result.Data() + index))
-				<< "(Data()) Expected: " << expected[index] << " but got: " << result[index];
+			    << "(Data()) Expected: " << expected[index] << " but got: " << result[index];
 		}
 
 		if constexpr (Size > 0) {
@@ -65,15 +65,15 @@ namespace Orion::Engine::UT
 			auto* result_it   = result.begin();
 			while (expected_it != expected.end()) {
 				EXPECT_EQ(*expected_it, *result_it)
-					<< "(Iterator) Expected: " << *expected_it << " but got: " << *result_it;
+				    << "(Iterator) Expected: " << *expected_it << " but got: " << *result_it;
 				++expected_it;
 				++result_it;
 			}
 
 			EXPECT_EQ(expected.Front(), result.Front())  //
-				<< "Expected: " << expected.Front() << " but got: " << result.Front();
+			    << "Expected: " << expected.Front() << " but got: " << result.Front();
 			EXPECT_EQ(expected.Back(), result.Back())  //
-				<< "Expected: " << expected.Back() << " but got: " << result.Back();
+			    << "Expected: " << expected.Back() << " but got: " << result.Back();
 		}
 	}
 
@@ -148,7 +148,7 @@ namespace Orion::Engine::UT
 		static const TypeParam k_multiplier = Value<TypeParam>(3);
 		static const Array k_expected_v1    = { Value<TypeParam>(0), Value<TypeParam>(1), Value<TypeParam>(2) };
 		static const Array k_expected_v2
-			= { Value<TypeParam>(0), Value<TypeParam>(3), Value<TypeParam>(6), Value<TypeParam>(9) };
+		    = { Value<TypeParam>(0), Value<TypeParam>(3), Value<TypeParam>(6), Value<TypeParam>(9) };
 
 		Vector v1 = GetVector<TypeParam>(3);
 		Vector v2 = GetVector<TypeParam>(4, k_multiplier);
@@ -167,7 +167,7 @@ namespace Orion::Engine::UT
 		static const TypeParam k_multiplier = Value<TypeParam>(3);
 		static const Array k_expected_v1    = { Value<TypeParam>(0), Value<TypeParam>(1), Value<TypeParam>(2) };
 		static const Array k_expected_v2
-			= { Value<TypeParam>(0), Value<TypeParam>(3), Value<TypeParam>(6), Value<TypeParam>(9) };
+		    = { Value<TypeParam>(0), Value<TypeParam>(3), Value<TypeParam>(6), Value<TypeParam>(9) };
 
 		Vector v1 = GetVector<TypeParam>(3);
 		Vector v2 = GetVector<TypeParam>(4, k_multiplier);
@@ -239,7 +239,7 @@ namespace Orion::Engine::UT
 	{
 		static const Array<TypeParam, 0> k_expected_empty = {};
 		static const Array k_expected_add
-			= { Value<TypeParam>(5), Value<TypeParam>(4), Value<TypeParam>(0), Value<TypeParam>(0) };
+		    = { Value<TypeParam>(5), Value<TypeParam>(4), Value<TypeParam>(0), Value<TypeParam>(0) };
 		static const Array k_expected_remove = { Value<TypeParam>(5), Value<TypeParam>(4) };
 
 		Vector<TypeParam> v;

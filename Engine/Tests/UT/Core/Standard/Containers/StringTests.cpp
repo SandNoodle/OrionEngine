@@ -11,7 +11,7 @@ namespace Orion::Engine::UT
 	using StringTestTypes = ::testing::Types<String, StringUTF8, StringUTF16, StringUTF32>;
 
 	static constexpr CString k_cstring_literal    = "Some C-styled string literal.";
-	static constexpr USize k_cstring_literal_size = StringLength<Detail::StringEncoding::ANSI>(k_cstring_literal);
+	static constexpr USize k_cstring_literal_size = StringLength<Internal::StringEncoding::ANSI>(k_cstring_literal);
 
 	namespace
 	{
@@ -197,7 +197,7 @@ namespace Orion::Engine::UT
 		verify(k_cstring_literal, k_cstring_literal_size);
 
 		// StringView
-		Detail::StringViewBase<TypeParam::TraitType::k_encoding> view(buffer, k_buffer_size);
+		Internal::StringViewBase<TypeParam::TraitType::k_encoding> view(buffer, k_buffer_size);
 		s.Append(view);
 		verify(buffer, k_buffer_size);
 
