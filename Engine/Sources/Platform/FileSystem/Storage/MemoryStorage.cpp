@@ -7,40 +7,34 @@ namespace Orion::Engine::Platform::FileSystem
 		return StringView("memory://");
 	}
 
-	Optional<IOError> MemoryStorageProvider::Create(StringView path) noexcept
+	Optional<IOError> MemoryStorageProvider::Create([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Optional<IOError> MemoryStorageProvider::Remove(StringView path) noexcept
+	Optional<IOError> MemoryStorageProvider::Remove([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	IOResult<IStorageFileWriter*> MemoryStorageProvider::Write(StringView path) noexcept
+	IOResult<IStorageFileWriter*> MemoryStorageProvider::Write([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	IOResult<IStorageFileReader*> MemoryStorageProvider::Read(StringView path) noexcept
+	IOResult<IStorageFileReader*> MemoryStorageProvider::Read([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	IOResult<StorageStatInfo> MemoryStorageProvider::Stat(StringView path) noexcept
+	IOResult<StorageStatInfo> MemoryStorageProvider::Stat([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Vector<StorageStatInfo> MemoryStorageProvider::List(StringView path, StorageListOption list_option) noexcept
+	Vector<StorageStatInfo> MemoryStorageProvider::List([[maybe_unused]] StringView path,
+	                                                    [[maybe_unused]] StorageListOption list_option) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
-		ORION_IGNORE_PARAM(list_option);
 		ORION_NOT_IMPLEMENTED();
 	}
 }  // namespace Orion::Engine::Platform::FileSystem

@@ -5,10 +5,7 @@
 
 namespace Orion::Engine::Platform::FileSystem
 {
-	LocalStorageFileWriter::LocalStorageFileWriter(StringView path)
-	{
-		ORION_IGNORE_PARAM(path);
-	}
+	LocalStorageFileWriter::LocalStorageFileWriter([[maybe_unused]] StringView path) {}
 
 	StringView LocalStorageProvider::Protocol() noexcept
 	{
@@ -36,16 +33,14 @@ namespace Orion::Engine::Platform::FileSystem
 		return k_null_option;
 	}
 
-	IOResult<IStorageFileWriter*> LocalStorageProvider::Write(StringView path) noexcept
+	IOResult<IStorageFileWriter*> LocalStorageProvider::Write([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 		return nullptr;
 	}
 
-	IOResult<IStorageFileReader*> LocalStorageProvider::Read(StringView path) noexcept
+	IOResult<IStorageFileReader*> LocalStorageProvider::Read([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 

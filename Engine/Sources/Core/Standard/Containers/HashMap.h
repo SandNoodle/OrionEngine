@@ -383,9 +383,8 @@ namespace Orion::Engine
 
 	template <typename Key, typename Value, typename Hash, auto Predicate, Memory::AllocatorKind Allocator>
 	constexpr auto HashMap<Key, Value, Hash, Predicate, Allocator>::operator=(
-		std::initializer_list<ValueType> list) noexcept -> HashMap&
+		[[maybe_unused]] std::initializer_list<ValueType> list) noexcept -> HashMap&
 	{
-		ORION_IGNORE_PARAM(list);
 		ORION_NOT_IMPLEMENTED();
 	}
 

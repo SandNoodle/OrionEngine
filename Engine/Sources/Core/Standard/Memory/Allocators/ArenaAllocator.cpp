@@ -107,7 +107,7 @@ namespace Orion::Engine::Memory
 		return ArenaRegionAllocateUnsafe(_regions_current, aligned_size_in_bytes);
 	}
 
-	void ArenaAllocator::Free(void* ptr) noexcept
+	void ArenaAllocator::Free([[maybe_unused]] void* ptr) noexcept
 	{
 		ORION_ASSERT_DEBUG(ptr, "Cannot perform ArenaAllactor::Free, because ptr is null.");
 		// ArenaAllocator cannot free individual allocations.

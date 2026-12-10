@@ -22,17 +22,15 @@ namespace Orion::Engine::Memory
 	              "DummyAllocator does not meet the requirements of being an Allocator.");
 
 	// -- Implementation.
-	constexpr auto DummyAllocator::Allocate(SizeType size_in_bytes, SizeType alignment) noexcept -> void*
+	constexpr auto DummyAllocator::Allocate([[maybe_unused]] SizeType size_in_bytes,
+	                                        [[maybe_unused]] SizeType alignment) noexcept -> void*
 	{
-		ORION_IGNORE_PARAM(size_in_bytes);
-		ORION_IGNORE_PARAM(alignment);
 		// Explicitly nothing - this allocator does not allocate any memory.
 		return nullptr;
 	}
 
-	ORION_FORCE_INLINE constexpr auto DummyAllocator::Free(const void* ptr) noexcept -> void
+	ORION_FORCE_INLINE constexpr auto DummyAllocator::Free([[maybe_unused]] const void* ptr) noexcept -> void
 	{
-		ORION_IGNORE_PARAM(ptr);
 		// Explicitly nothing - this allocator does not deallocate any memory.
 	}
 

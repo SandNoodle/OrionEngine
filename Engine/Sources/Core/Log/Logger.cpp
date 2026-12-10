@@ -40,13 +40,13 @@ namespace Orion::Engine::Logger
 		return true;
 	}
 
-	void LogMessage(Severity severity, CString file, CString function, Int32 line, CString format_message, ...) noexcept
+	void LogMessage([[maybe_unused]] Severity severity,
+	                [[maybe_unused]] CString file,
+	                [[maybe_unused]] CString function,
+	                [[maybe_unused]] Int32 line,
+	                [[maybe_unused]] CString format_message,
+	                ...) noexcept
 	{
-		ORION_IGNORE_PARAM(severity);
-		ORION_IGNORE_PARAM(file);
-		ORION_IGNORE_PARAM(function);
-		ORION_IGNORE_PARAM(line);
-		ORION_IGNORE_PARAM(format_message);
 		// TODO(SandNoodle): Format the message and pass it to the LoggerSystem.
 	}
 }  // namespace Orion::Engine::Logger

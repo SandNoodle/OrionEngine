@@ -29,7 +29,8 @@ namespace Orion::Engine::Memory
 	              "PlatformAllocator does not meet the requirements of being an Allocator.");
 
 	// -- Implementation.
-	constexpr auto PlatformAllocator::Allocate(SizeType size_in_bytes, SizeType alignment) noexcept -> void*
+	constexpr auto PlatformAllocator::Allocate(SizeType size_in_bytes, [[maybe_unused]] SizeType alignment) noexcept
+		-> void*
 	{
 		// TODO(SandNoodle): Alignment based allocation.
 		ORION_ASSERT_DEBUG(IsPowerOfTwo(alignment), "Alignment must be a power of two.");

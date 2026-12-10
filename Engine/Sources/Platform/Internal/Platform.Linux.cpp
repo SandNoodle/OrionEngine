@@ -264,21 +264,18 @@ namespace Orion::Engine::Platform
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	void MutexDestroy(PlatformMutexHandle mutex) noexcept
+	void MutexDestroy([[maybe_unused]] PlatformMutexHandle mutex) noexcept
 	{
-		ORION_IGNORE_PARAM(mutex);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 MutexLock(PlatformMutexHandle mutex) noexcept
+	Bool8 MutexLock([[maybe_unused]] PlatformMutexHandle mutex) noexcept
 	{
-		ORION_IGNORE_PARAM(mutex);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 MutexUnlock(PlatformMutexHandle mutex) noexcept
+	Bool8 MutexUnlock([[maybe_unused]] PlatformMutexHandle mutex) noexcept
 	{
-		ORION_IGNORE_PARAM(mutex);
 		ORION_NOT_IMPLEMENTED();
 	}
 }  // namespace Orion::Engine::Platform

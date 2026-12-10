@@ -10,83 +10,69 @@ namespace Orion::Engine::Platform
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 FileCreate(StringView path, PlatformFileAccessFlags flags) noexcept
+	Bool8 FileCreate([[maybe_unused]] StringView path, [[maybe_unused]] PlatformFileAccessFlags flags) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 FileRemove(StringView path) noexcept
+	Bool8 FileRemove([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 FileExists(StringView path) noexcept
+	Bool8 FileExists([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	PlatformFileStat StatFile(StringView path) noexcept
+	PlatformFileStat StatFile([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Vector<PlatformFileStat> ListFiles(StringView path, PlatformListOption list_option) noexcept
+	Vector<PlatformFileStat> ListFiles([[maybe_unused]] StringView path,
+	                                   [[maybe_unused]] PlatformListOption list_option) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
-		ORION_IGNORE_PARAM(list_option);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 DirectoryCreate(StringView path) noexcept
+	Bool8 DirectoryCreate([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 DirectoryRemove(StringView path) noexcept
+	Bool8 DirectoryRemove([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 DirectoryExists(StringView path) noexcept
+	Bool8 DirectoryExists([[maybe_unused]] StringView path) noexcept
 	{
-		ORION_IGNORE_PARAM(path);
 		ORION_NOT_IMPLEMENTED();
 	}
-	PlatformThreadHandle ThreadCreate(PlatformThreadFn thread_function, void* user_data) noexcept
+	PlatformThreadHandle ThreadCreate([[maybe_unused]] PlatformThreadFn thread_function,
+	                                  [[maybe_unused]] void* user_data) noexcept
 	{
-		ORION_IGNORE_PARAM(thread_function);
-		ORION_IGNORE_PARAM(user_data);
-		ORION_NOT_IMPLEMENTED();
-	}
-
-	void ThreadDestroy(PlatformThreadHandle thread) noexcept
-	{
-		ORION_IGNORE_PARAM(thread);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	void ThreadJoin(PlatformThreadHandle thread) noexcept
+	void ThreadDestroy([[maybe_unused]] PlatformThreadHandle thread) noexcept
 	{
-		ORION_IGNORE_PARAM(thread);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	void ThreadDetach(PlatformThreadHandle thread) noexcept
+	void ThreadJoin([[maybe_unused]] PlatformThreadHandle thread) noexcept
 	{
-		ORION_IGNORE_PARAM(thread);
 		ORION_NOT_IMPLEMENTED();
 	}
 
-	Bool8 ThreadSetAffinity(PlatformThreadHandle thread, USize affinity) noexcept
+	void ThreadDetach([[maybe_unused]] PlatformThreadHandle thread) noexcept
 	{
-		ORION_IGNORE_PARAM(thread);
-		ORION_IGNORE_PARAM(affinity);
+		ORION_NOT_IMPLEMENTED();
+	}
+
+	Bool8 ThreadSetAffinity([[maybe_unused]] PlatformThreadHandle thread, [[maybe_unused]] USize affinity) noexcept
+	{
 		ORION_NOT_IMPLEMENTED();
 	}
 }  // namespace Orion::Engine::Platform

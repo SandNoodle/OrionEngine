@@ -17,9 +17,8 @@ namespace Orion::Engine::Algorithm
 		using SizeType  = USize;
 
 		public:
-		SizeType operator()(const ValueType& v) const
+		SizeType operator()(const ValueType&) const
 		{
-			ORION_IGNORE_PARAM(v);
 			ORION_NOT_IMPLEMENTED("Hash<...> is not implemented for type.");
 		}
 	};

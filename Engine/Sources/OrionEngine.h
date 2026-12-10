@@ -136,8 +136,6 @@ static constexpr bool k_orion_build_distribution = true;
 #define ORION_BYTES(x) ((x))
 
 // ---- [ Miscellaneous ] ----
-#define ORION_IGNORE_PARAM(x, ...) (void)(x)
-
 #define ORION_EXIT_SUCCESS 0
 #define ORION_EXIT_FAILURE 1
 

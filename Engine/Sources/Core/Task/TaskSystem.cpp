@@ -147,8 +147,7 @@ namespace Orion::Engine::Task
 
 		task->function = Move(function);
 		task->state    = TaskState::Created;
-		for (TaskHandle prerequisite : prerequisites) {
-			ORION_IGNORE_PARAM(prerequisite);
+		for ([[maybe_unused]] TaskHandle prerequisite : prerequisites) {
 			ORION_NOT_IMPLEMENTED("Waiting for prerequisites is not implemented yet.");
 		}
 
@@ -162,10 +161,8 @@ namespace Orion::Engine::Task
 		return task;
 	}
 
-	Bool8 TaskSystem::Wait(TaskHandle task, UInt64 timeout_in_milliseconds)
+	Bool8 TaskSystem::Wait([[maybe_unused]] TaskHandle task, [[maybe_unused]] UInt64 timeout_in_milliseconds)
 	{
-		ORION_IGNORE_PARAM(task);
-		ORION_IGNORE_PARAM(timeout_in_milliseconds);
 		ORION_NOT_IMPLEMENTED();
 	}
 

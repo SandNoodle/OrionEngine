@@ -215,59 +215,50 @@ namespace Orion::Engine::Platform::Compiler
 		}
 
 		template <typename T>
-		[[nodiscard]] ORION_FORCE_INLINE constexpr T Abs(T v) noexcept
+		[[nodiscard]] ORION_FORCE_INLINE constexpr T Abs([[maybe_unused]] T v) noexcept
 		{
-			ORION_IGNORE_PARAM(v);
 			static_assert(false && "Abs is not implemented for type.");
 		}
 
 		template <typename T>
-		[[nodiscard]] ORION_FORCE_INLINE constexpr T Sin(T v) noexcept
+		[[nodiscard]] ORION_FORCE_INLINE constexpr T Sin([[maybe_unused]] T v) noexcept
 		{
-			ORION_IGNORE_PARAM(v);
 			static_assert(false && "Sin is not implemented for type.");
 		}
 
 		template <typename T>
-		[[nodiscard]] ORION_FORCE_INLINE constexpr T Cos(T v) noexcept
+		[[nodiscard]] ORION_FORCE_INLINE constexpr T Cos([[maybe_unused]] T v) noexcept
 		{
-			ORION_IGNORE_PARAM(v);
 			static_assert(false && "Cos is not implemented for type.");
 		}
 
 		template <typename T>
-		[[nodiscard]] ORION_FORCE_INLINE constexpr T Tan(T v) noexcept
+		[[nodiscard]] ORION_FORCE_INLINE constexpr T Tan([[maybe_unused]] T v) noexcept
 		{
-			ORION_IGNORE_PARAM(v);
 			static_assert(false && "Tan is not implemented for type.");
 		}
 
 		template <typename T>
-		[[nodiscard]] ORION_FORCE_INLINE constexpr T ACos(T v) noexcept
+		[[nodiscard]] ORION_FORCE_INLINE constexpr T ACos([[maybe_unused]] T v) noexcept
 		{
-			ORION_IGNORE_PARAM(v);
 			static_assert(false && "ACos is not implemented for type.");
 		}
 
 		template <typename T>
-		[[nodiscard]] ORION_FORCE_INLINE constexpr T ASin(T v) noexcept
+		[[nodiscard]] ORION_FORCE_INLINE constexpr T ASin([[maybe_unused]] T v) noexcept
 		{
-			ORION_IGNORE_PARAM(v);
 			static_assert(false && "ASin is not implemented for type.");
 		}
 
 		template <typename T>
-		[[nodiscard]] ORION_FORCE_INLINE constexpr T ATan(T v) noexcept
+		[[nodiscard]] ORION_FORCE_INLINE constexpr T ATan([[maybe_unused]] T v) noexcept
 		{
-			ORION_IGNORE_PARAM(v);
 			static_assert(false && "ATan is not implemented for type.");
 		}
 
 		template <typename T>
-		[[nodiscard]] ORION_FORCE_INLINE constexpr T ATan2(T y, T x) noexcept
+		[[nodiscard]] ORION_FORCE_INLINE constexpr T ATan2([[maybe_unused]] T y, [[maybe_unused]] T x) noexcept
 		{
-			ORION_IGNORE_PARAM(y);
-			ORION_IGNORE_PARAM(x);
 			static_assert(false && "ATan2 is not implemented for type.");
 		}
 

@@ -319,8 +319,7 @@ namespace Orion::Engine::Platform
 			if (thread_exit_code == STILL_ACTIVE) {
 				// NOTE: At this point there's no meaningful way to handle thread's termination failure, so let's just
 				//       ignore it and assume we've succeeded.
-				WINBOOL terminate_result = TerminateThread(thread->handle, ORION_EXIT_SUCCESS);
-				ORION_IGNORE_PARAM(terminate_result);
+				TerminateThread(thread->handle, ORION_EXIT_SUCCESS);
 			}
 
 			CloseHandle(thread->handle);
