@@ -3,6 +3,7 @@
 #include "Core/Console/ConsoleSystem.h"
 #include "Core/Log/Logger.h"
 #include "Core/Standard/Math/Math.h"
+#include "Core/Standard/Utility/MoveAndForward.h"
 #include "Platform/Platform.h"
 
 namespace Orion::Engine::Task
@@ -69,7 +70,6 @@ namespace Orion::Engine::Task
 		}
 
 		_worker_threads.AddZeroed(requested_worker_thread_count);
-		_task_allocators.AddZeroed(requested_worker_thread_count);
 		for (USize index = 0; index < requested_worker_thread_count; ++index) {
 			Platform::PlatformThreadHandle thread_handle = Platform::ThreadCreate(
 				[index, this](void*) -> void { this->TaskWorkerThreadFunction(index); }, nullptr);
@@ -78,7 +78,6 @@ namespace Orion::Engine::Task
 				continue;
 			}
 			_worker_threads[index].thread_handle = thread_handle;
-			_task_allocators[index]              = Memory::AllocateConstruct<TaskPool>(_task_allocators_allocator);
 
 			// NOTE: In order to prevent the underlying platform from arbitrarily reordering/moving our worker threads
 			//       between cores - pin each one to a distinct physical CPU core.
@@ -138,23 +137,22 @@ namespace Orion::Engine::Task
 	{
 		ORION_ASSERT_DEBUG_SLOW(function.IsValid());
 
-		USize worker_thread_index = k_is_main_thread ? PickVictimIndex(0) : k_worker_index;
-		TaskHandle task           = AllocateTask(worker_thread_index, priority);
+		TaskHandle task = Task::Create(Move(function));
 		if (!task) [[unlikely]] {
 			ORION_LOG_ERROR("[TaskSystem] Failed to allocate storage for a Task (nullptr).");
 			return nullptr;
 		}
 
-		task->function = Move(function);
-		task->state    = TaskState::Created;
+		task->SetState(TaskState::Created);
 		for ([[maybe_unused]] TaskHandle prerequisite : prerequisites) {
 			ORION_NOT_IMPLEMENTED("Waiting for prerequisites is not implemented yet.");
 		}
 
-		task->state          = TaskState::Pending;
-		Bool8 enqueue_result = EnqueueTask(worker_thread_index, task, priority);
+		USize worker_thread_index = k_is_main_thread ? PickVictimIndex(0) : k_worker_index;
+		Bool8 enqueue_result      = EnqueueTask(worker_thread_index, task, priority);
 		if (!enqueue_result) [[unlikely]] {
-			DeallocateTask(worker_thread_index, task, priority);
+			delete task;
+			// TODO(SandNoodle): Destroy.
 			return nullptr;
 		}
 
@@ -185,7 +183,7 @@ namespace Orion::Engine::Task
 			// 2. ...if it's not, then prefer worker thread's local deque...
 			TaskQueue& local_worker_queue = _worker_threads[worker_index].queue;
 			if (task = local_worker_queue.Next(); task) {
-				ExecuteTask(task);
+				task->Execute();
 				continue;
 			}
 
@@ -194,7 +192,7 @@ namespace Orion::Engine::Task
 			USize victim_worker_index      = PickVictimIndex(local_worker_index);
 			TaskQueue& victim_worker_queue = _worker_threads[victim_worker_index].queue;
 			if (task = victim_worker_queue.Steal(); task) {
-				ExecuteTask(task);
+				task->Execute();
 				continue;
 			}
 
@@ -206,84 +204,33 @@ namespace Orion::Engine::Task
 		}
 	}
 
-	TaskHandle TaskSystem::AllocateTask(USize worker_thread_index, TaskPriority priority) noexcept
-	{
-		if (priority == TaskPriority::High) {
-			ORION_NOT_IMPLEMENTED("Allocating high priority tasks is not implemented yet.");
-			return nullptr;
-		}
-
-		if (priority == TaskPriority::Normal) {
-			return _task_allocators[worker_thread_index]->Allocate();
-		}
-
-		if (priority == TaskPriority::Low) {
-			ORION_NOT_IMPLEMENTED("Allocating low priority tasks is not implemented yet.");
-			return nullptr;
-		}
-
-		ORION_NOT_IMPLEMENTED("Unhandled TaskPriority case.");
-		return nullptr;
-	}
-
-	void TaskSystem::DeallocateTask(USize worker_thread_index, TaskHandle task, TaskPriority priority) noexcept
-	{
-		ORION_ASSERT_DEBUG_SLOW(task);
-
-		if (priority == TaskPriority::High) {
-			ORION_NOT_IMPLEMENTED("Deallocating high priority tasks is not implemented yet");
-			return;
-		}
-
-		if (priority == TaskPriority::Normal) {
-			_task_allocators[worker_thread_index]->Free(task);
-			return;
-		}
-
-		if (priority == TaskPriority::Low) {
-			ORION_NOT_IMPLEMENTED("Deallocating low priority tasks is not implemented yet");
-			return;
-		}
-
-		ORION_NOT_IMPLEMENTED("Unhandled TaskPriority case.");
-	}
-
 	Bool8 TaskSystem::EnqueueTask(USize worker_thread_index, TaskHandle task, TaskPriority priority) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(task);
 
+		Bool8 enqueue_result = false;
+
+		task->SetState(TaskState::Pending);
+
 		if (priority == TaskPriority::High) {
 			ORION_NOT_IMPLEMENTED("Submitting high priority tasks is not implemented yet");
-			return true;
 		}
 
 		if (priority == TaskPriority::Normal) {
 			TaskQueue& local_worker_queue = _worker_threads[worker_thread_index].queue;
-			Bool8 result                  = local_worker_queue.Push(task);
-			if (!result) [[unlikely]] {
-				ORION_LOG_WARN("[TaskSystem] Failed to enqueue a Task, worker's queue is full. (worker_index={}).",
-				               worker_thread_index);
-			}
-			return result;
+			enqueue_result                = local_worker_queue.Push(task);
 		}
 
 		if (priority == TaskPriority::Low) {
 			ORION_NOT_IMPLEMENTED("Submitting low priority tasks is not implemented yet");
-			return true;
 		}
 
-		ORION_NOT_IMPLEMENTED("Unhandled TaskPriority case.");
-		return false;
-	}
-
-	void TaskSystem::ExecuteTask(TaskHandle task) noexcept
-	{
-		// TODO(SandNoodle): Update all tasks that wait for this one.
-
-		ORION_ASSERT_DEBUG_SLOW(task, "Cannot execute a task, because handle to it is invalid (nullptr)");
-		task->state = TaskState::Running;
-		task->function();
-		task->state = TaskState::Finished;
+		if (!enqueue_result) [[unlikely]] {
+			ORION_LOG_WARN("[TaskSystem] Failed to enqueue a Task, worker's queue is full. (worker_index={}).",
+			               worker_thread_index);
+			task->SetState(TaskState::Finished);
+		}
+		return enqueue_result;
 	}
 
 	USize TaskSystem::PickVictimIndex(USize local_worker_index) const noexcept

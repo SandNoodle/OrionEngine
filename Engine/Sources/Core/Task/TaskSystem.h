@@ -4,9 +4,7 @@
 
 #include "Core/Standard/Containers/Vector.h"
 #include "Core/Standard/Math/Limits.h"
-#include "Core/Standard/Memory/Allocators/ArenaAllocator.h"
 #include "Core/Standard/Threads/Atomic.h"
-#include "Core/Task/TaskPool.h"
 #include "Core/Task/TaskQueue.h"
 #include "Platform/Platform.h"
 
@@ -30,8 +28,6 @@ namespace Orion::Engine::Task
 
 		private:
 		Vector<Internal::TaskWorkerThread> _worker_threads{};
-		Vector<TaskPool*> _task_allocators{};
-		Memory::ArenaAllocator _task_allocators_allocator{};
 		alignas(ORION_PLATFORM_CACHE_SIZE) Thread::Atomic<USize> _current_update_frame_index;
 		alignas(ORION_PLATFORM_CACHE_SIZE) Thread::Atomic<Bool8> _is_running{ false };
 
@@ -78,11 +74,7 @@ namespace Orion::Engine::Task
 		private:
 		void TaskWorkerThreadFunction(USize worker_index) noexcept;
 
-		TaskHandle AllocateTask(USize worker_thread_index, TaskPriority priority) noexcept;
-		void DeallocateTask(USize worker_thread_index, TaskHandle task, TaskPriority priority) noexcept;
 		Bool8 EnqueueTask(USize worker_thread_index, TaskHandle task, TaskPriority priority) noexcept;
-		void ExecuteTask(TaskHandle task) noexcept;
-
 		USize PickVictimIndex(USize local_worker_index) const noexcept;
 	};
 }  // namespace Orion::Engine::Task
