@@ -15,26 +15,27 @@ namespace Orion::Engine::Task::UT
 		};
 	}  // namespace
 
-	static Vector<Task> GenerateTasks(USize count, const Function<void()>& function)
+	static Vector<TaskHandle> GenerateTasks(USize count, const Function<void()>& function)
 	{
-		Vector<Task> tasks{};
+		Vector<TaskHandle> tasks{};
 		tasks.AddZeroed(count);
 		for (USize index = 0UL; index < tasks.Size(); ++index) {
-			tasks[index].function = function;
+			tasks[index] = Task::Create(function);
+			tasks[index]->SetState(TaskState::Pending);  // NOTE: Mark them `enqueued`.
 		}
 		return tasks;
 	}
 
 	TEST_F(TaskQueueTest, SingleThread_OwnerPushingAndPulling)
 	{
-		USize result_value = 0UL;
-		Vector<Task> tasks = GenerateTasks(5UL, [&result_value]() -> void { ++result_value; });
+		USize result_value       = 0UL;
+		Vector<TaskHandle> tasks = GenerateTasks(5UL, [&result_value]() -> void { ++result_value; });
 
 		ASSERT_EQ(_queue.Size(), 0UL);
 		EXPECT_EQ(_queue.Capacity(), TaskQueue::k_queue_capacity);
 
 		for (USize index = 0; index < tasks.Size(); ++index) {
-			Bool8 result = _queue.Push(&tasks[index]);
+			Bool8 result = _queue.Push(tasks[index]);
 			ASSERT_TRUE(result) << "Failed to push a task to the TaskQueue.";
 		}
 
@@ -47,7 +48,7 @@ namespace Orion::Engine::Task::UT
 			ASSERT_TRUE(task) << "Failed to pull a task from the TaskQueue.";
 			ASSERT_EQ(_queue.Size(), tasks.Size() - index - 1) << "Task was not removed from the TaskQueue.";
 
-			task->function();
+			task->Execute();
 			EXPECT_EQ(result_value, index + 1);
 		}
 
@@ -57,11 +58,11 @@ namespace Orion::Engine::Task::UT
 
 	TEST_F(TaskQueueTest, SingleThread_OwnerPushingAndThiefPulling)
 	{
-		USize result_value = 0UL;
-		Vector<Task> tasks = GenerateTasks(5UL, [&result_value]() -> void { ++result_value; });
+		USize result_value       = 0UL;
+		Vector<TaskHandle> tasks = GenerateTasks(5UL, [&result_value]() -> void { ++result_value; });
 
 		for (USize index = 0; index < tasks.Size(); ++index) {
-			Bool8 result = _queue.Push(&tasks[index]);
+			Bool8 result = _queue.Push(tasks[index]);
 			ASSERT_TRUE(result) << "Failed to push a task to the TaskQueue.";
 		}
 
@@ -75,7 +76,7 @@ namespace Orion::Engine::Task::UT
 			ASSERT_TRUE(task) << "Failed to pull (steal) a task from the TaskQueue.";
 			ASSERT_EQ(_queue.Size(), tasks.Size() - index - 1) << "Task was not removed from the TaskQueue.";
 
-			task->function();
+			task->Execute();
 			EXPECT_EQ(result_value, index + 1);
 		}
 
