@@ -16,7 +16,17 @@
 
 namespace Orion::Engine::Platform
 {
-	static Memory::ArenaAllocator k_platform_thread_allocator;
+	struct PlatformState
+	{
+		Bool8 is_initialized{ false };
+
+		Memory::ArenaAllocator thread_allocator;
+		Memory::ArenaAllocator mutex_allocator;
+
+		LARGE_INTEGER clock_start_time;
+
+		PlatformInfo platform_info;
+	} platform_state;
 
 	struct PlatformThread
 	{
@@ -59,19 +69,61 @@ namespace Orion::Engine::Platform
 		return StringView(path_buffer.begin(), path_buffer.end());
 	}
 
+	Bool8 Initialize() noexcept
+	{
+		if (platform_state.is_initialized) {
+			return false;
+		}
+		platform_state.is_initialized = true;
+
+		{
+			// System capabilities.
+			SYSTEM_INFO system_info;
+			GetSystemInfo(&system_info);
+
+			// Performance counter (Clock).
+			LARGE_INTEGER clock_frequency;
+			QueryPerformanceFrequency(&clock_frequency);
+
+			PlatformInfo& platform_info            = platform_state.platform_info;
+			platform_info.system_name              = StringView("Windows");
+			platform_info.page_size_in_bytes       = static_cast<UInt64>(system_info.dwPageSize);
+			platform_info.large_page_size_in_bytes = static_cast<UInt64>(GetLargePageMinimum());
+			platform_info.clock_frequency          = static_cast<UInt64>(clock_frequency.QuadPart);
+			platform_info.logical_processor_count  = static_cast<UInt32>(system_info.dwNumberOfProcessors);
+		}
+
+		// Query the performance counter, so we can normalize the TimeCurrent time later on.
+		QueryPerformanceCounter(&platform_state.clock_start_time);
+
+		return true;
+	}
+
+	Bool8 Shutdown() noexcept
+	{
+		if (!platform_state.is_initialized) {
+			return false;
+		}
+		platform_state.is_initialized = false;
+		platform_state.thread_allocator.FreeAll();
+		platform_state.mutex_allocator.FreeAll();
+
+		return true;
+	}
+
 	PlatformInfo GetPlatformInfo() noexcept
 	{
-		// System capabilities.
-		SYSTEM_INFO system_info;
-		GetSystemInfo(&system_info);
-
-		return (PlatformInfo){
-			.system_name              = StringView("Windows"),
-			.page_size_in_bytes       = static_cast<UInt64>(system_info.dwPageSize),
-			.large_page_size_in_bytes = static_cast<UInt64>(GetLargePageMinimum()),
-			.logical_processor_count  = static_cast<UInt32>(system_info.dwNumberOfProcessors),
-		};
+		ORION_ASSERT_DEBUG(platform_state.is_initialized);
+		return platform_state.platform_info;
 	}
+
+	UInt64 TimeCurrent() noexcept
+	{
+		LARGE_INTEGER current_time;
+		QueryPerformanceCounter(&current_time);
+		return static_cast<UInt64>(current_time.QuadPart - platform_state.clock_start_time.QuadPart);
+	}
+
 	[[nodiscard]] static constexpr DWORD ToNativeFlags(PlatformFileAccessFlags flags) noexcept
 	{
 		if (EnumHasAllFlags(flags, PlatformFileAccessFlags::All)) {
@@ -291,7 +343,7 @@ namespace Orion::Engine::Platform
 	{
 		ORION_ASSERT_DEBUG(thread_function.IsValid());
 
-		PlatformThreadHandle thread = Memory::AllocateConstruct<PlatformThread>(k_platform_thread_allocator);
+		PlatformThreadHandle thread = Memory::AllocateConstruct<PlatformThread>(platform_state.thread_allocator);
 		if (!thread) [[unlikely]] {
 			return nullptr;
 		}
@@ -300,7 +352,7 @@ namespace Orion::Engine::Platform
 		thread->function_user_data = user_data;
 		thread->handle             = CreateThread(nullptr, 0UL, ThreadFunctionWrapper, thread, 0UL, &thread->index);
 		if (!thread->handle) {
-			Memory::FreeDestruct<PlatformThread>(k_platform_thread_allocator, thread);
+			Memory::FreeDestruct<PlatformThread>(platform_state.thread_allocator, thread);
 			return nullptr;
 		}
 		return thread;
@@ -328,7 +380,7 @@ namespace Orion::Engine::Platform
 
 		thread->function           = nullptr;
 		thread->function_user_data = nullptr;
-		Memory::FreeDestruct<PlatformThread>(k_platform_thread_allocator, thread);
+		Memory::FreeDestruct<PlatformThread>(platform_state.thread_allocator, thread);
 	}
 
 	void ThreadJoin(PlatformThreadHandle thread) noexcept
@@ -363,7 +415,7 @@ namespace Orion::Engine::Platform
 
 	PlatformMutexHandle MutexCreate() noexcept
 	{
-		PlatformMutexHandle mutex = Memory::AllocateConstruct<PlatformMutex>(k_platform_thread_allocator);
+		PlatformMutexHandle mutex = Memory::AllocateConstruct<PlatformMutex>(platform_state.mutex_allocator);
 		if (!mutex) [[unlikely]] {
 			return nullptr;
 		}
@@ -385,7 +437,7 @@ namespace Orion::Engine::Platform
 			WaitForSingleObject(mutex->handle, INFINITE);
 			CloseHandle(mutex->handle);
 			mutex->handle = nullptr;
-			Memory::FreeDestruct(k_platform_thread_allocator, mutex);
+			Memory::FreeDestruct(platform_state.mutex_allocator, mutex);
 		}
 	}
 

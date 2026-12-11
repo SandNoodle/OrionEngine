@@ -87,9 +87,10 @@ set(OrionEngine_SOURCES
         Sources/Platform/Compiler.h
         Sources/Platform/Memory.h
         Sources/Platform/Platform.h
-        Sources/OrionConfig.h
+        Sources/Application.h
         Sources/EngineEntry.cpp
         Sources/EngineEntry.h
+        Sources/OrionConfig.h
 )
 
 add_library(OrionEngine STATIC ${OrionEngine_SOURCES})

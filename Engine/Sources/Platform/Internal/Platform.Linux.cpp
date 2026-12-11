@@ -13,7 +13,12 @@
 
 namespace Orion::Engine::Platform
 {
-	static Memory::ArenaAllocator k_platform_thread_allocator;
+	struct PlatformState
+	{
+		Bool8 is_initialized{ false };
+
+		Memory::ArenaAllocator thread_allocator;
+	} platform_state;
 
 	struct PlatformThread
 	{
@@ -49,6 +54,18 @@ namespace Orion::Engine::Platform
 		}
 		path_buffer.AppendRange(sub_path.begin(), sub_path.end());
 		return StringView(path_buffer.begin(), path_buffer.end());
+	}
+
+	Bool8 Initialize() noexcept
+	{
+		ORION_NOT_IMPLEMENTED();
+		return false;
+	}
+
+	Bool8 Shutdown() noexcept
+	{
+		ORION_NOT_IMPLEMENTED();
+		return false;
 	}
 
 	PlatformInfo GetPlatformInfo() noexcept
@@ -211,7 +228,7 @@ namespace Orion::Engine::Platform
 	{
 		ORION_ASSERT_DEBUG(thread_function.IsValid());
 
-		PlatformThreadHandle thread = Memory::AllocateConstruct<PlatformThread>(k_platform_thread_allocator);
+		PlatformThreadHandle thread = Memory::AllocateConstruct<PlatformThread>(platform_state.thread_allocator);
 		if (!thread) [[unlikely]] {
 			return nullptr;
 		}
@@ -219,7 +236,7 @@ namespace Orion::Engine::Platform
 		thread->function           = Move(thread_function);
 		thread->function_user_data = user_data;
 		if (pthread_create(&thread->handle, nullptr, ThreadFunctionWrapper, thread) != 0) {
-			Memory::FreeDestruct<PlatformThread>(k_platform_thread_allocator, thread);
+			Memory::FreeDestruct<PlatformThread>(platform_state.thread_allocator, thread);
 			return nullptr;
 		}
 		return thread;
@@ -233,7 +250,7 @@ namespace Orion::Engine::Platform
 			thread->function           = nullptr;
 			thread->function_user_data = nullptr;
 			thread->handle             = 0UL;
-			Memory::FreeDestruct<PlatformThread>(k_platform_thread_allocator, thread);
+			Memory::FreeDestruct<PlatformThread>(platform_state.thread_allocator, thread);
 		}
 	}
 

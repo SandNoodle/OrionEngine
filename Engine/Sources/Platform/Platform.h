@@ -17,6 +17,7 @@ namespace Orion::Engine::Platform
 		StringView system_name;
 		UInt64 page_size_in_bytes;
 		UInt64 large_page_size_in_bytes;
+		UInt64 clock_frequency;
 		UInt32 logical_processor_count;
 	};
 
@@ -59,14 +60,30 @@ namespace Orion::Engine::Platform
 	/// @brief Represents a handle to a platform's mutex primitive.
 	ORION_DEFINE_OPAQUE_HANDLE(PlatformMutex)
 
+	/// @brief Initializes the underlying Platform and prepares it for further use.
+	/// @warning Calling Engine::Platform methods without initializing it first is potentially crashing undefined
+	/// behavior.
+	/// @warning Must be called exactly once!
+	[[nodiscard]] Bool8 Initialize() noexcept;
+
+	/// @brief Shutdowns the Platform (System).
+	/// @warning Calling Engine::Platform methods after shutting down is potentially crashing undefined behavior.
+	/// @warning Must be called exactly once!
+	[[nodiscard]] Bool8 Shutdown() noexcept;
+
 	/// @brief Queries and returns capabilities of the underlying platform.
 	[[nodiscard]] PlatformInfo GetPlatformInfo() noexcept;
+
+	/// @brief Queries the underlying platform for the current clock time (since the application start).
+	/// @warning Resolution is Platform dependent.
+	[[nodiscard]] UInt64 TimeCurrent() noexcept;
 
 	/// @brief Queries the underlying platform and creates new file under a given \p path.
 	/// @param[IN, REQUIRED] path Path to the file.
 	/// @param[IN, REQUIRED] flags Access flags to the new file, i.e. should the file be readable, writable, etc.
 	/// @warning Will not override existing files.
-	/// @warning DO NOT USE DIRECTLY! All filesystem calls should be handled through the Platform::FileSystem module.
+	/// @warning DO NOT USE DIRECTLY! All filesystem calls should be handled through the Platform::FileSystem
+	/// module.
 	[[nodiscard]] Bool8 FileCreate(StringView path, PlatformFileAccessFlags flags) noexcept;
 
 	/// @brief Queries the underlying platform and removes file under a given \p path.
