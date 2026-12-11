@@ -75,7 +75,7 @@ namespace Orion::Engine::Platform
 	[[nodiscard]] PlatformInfo GetPlatformInfo() noexcept;
 
 	/// @brief Queries the underlying platform for the current clock time (since the application start).
-	/// @warning Resolution is Platform dependent.
+	/// @warning Resolution is Platform dependent (see: PlatformInfo).
 	[[nodiscard]] UInt64 TimeCurrent() noexcept;
 
 	/// @brief Queries the underlying platform and creates new file under a given \p path.
@@ -145,6 +145,11 @@ namespace Orion::Engine::Platform
 	/// @param[IN, REQUIRED] thread Thread to detach.
 	/// @warning DO NOT USE DIRECTLY! All threaded calls should be handled through the TaskSystem.
 	void ThreadDetach(PlatformThreadHandle thread) noexcept;
+
+	/// @brief Queries the underlying platform and suspends the calling thread for \p milliseconds.
+	/// @param[IN, REQUIRED] milliseconds Duration (in milliseconds) of the thread suspension.
+	/// @warning Suspension may NOT be exact on some platforms due to thread scheduling.
+	void ThreadSleep(UInt32 milliseconds) noexcept;
 
 	/// @brief Queries the underlying platform and sets affinity of a given \p thread.
 	/// @param[IN, REQUIRED] thread Thread of which to set the affinity.

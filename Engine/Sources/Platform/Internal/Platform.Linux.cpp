@@ -268,6 +268,11 @@ namespace Orion::Engine::Platform
 		}
 	}
 
+	void ThreadSleep([[maybe_unused]] UInt32 milliseconds) noexcept
+	{
+		ORION_NOT_IMPLEMENTED();
+	}
+
 	Bool8 ThreadSetAffinity(PlatformThreadHandle thread, USize affinity) noexcept
 	{
 		if (thread && thread->handle) {

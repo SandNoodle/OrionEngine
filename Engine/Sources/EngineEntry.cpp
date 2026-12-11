@@ -1,10 +1,20 @@
 #include "EngineEntry.h"
 
+#include "Core/Console/ConsoleSystem.h"
 #include "Core/Standard/Containers/String.h"
 #include "Core/Standard/Containers/StringView.h"
 
 namespace Orion::Engine
 {
+	// TODO(SandNoodle): Move this out.
+	// NOLINTNEXTLINE(readability-identifier-naming)
+	static Console::AutoConsoleVariable<UInt32> CVAR_Render_TargetFps(
+		"Engine.Render.TargetFps",
+		ORION_RENDER_DEFAULT_TARGET_FPS,
+		"Sets Frames Per Second (FPS) from the Renderer to target.",
+		"Engine.Render.TargetFps <UInt32>",
+		Console::ConsoleVariableFlags::ReadWrite);
+
 	struct CommandLineArguments
 	{
 		String config_file;
@@ -182,23 +192,22 @@ namespace Orion::Engine
 
 	void OrionEngine::Run() noexcept
 	{
-		if (!_application) {
+		if (!_application) [[unlikely]] {
 			return;
 		}
 
 		// TODO(SandNoodle): Make Updates Per Second (UPS) configurable.
 		Float64 accumulator           = 0.0;
 		Float64 fixed_update_interval = 1.0 / 60.0;
-		UInt64 time_clock_frequency   = Platform::GetPlatformInfo().clock_frequency;
+		Float64 time_clock_frequency  = static_cast<Float64>(Platform::GetPlatformInfo().clock_frequency);
 		UInt64 time_previous          = Platform::TimeCurrent();
 		while (_application->IsRunning()) {
 			// ---------------------------------------------------------------------------------------------------------
 			// Stage: Calculate current frame time.
 			// ---------------------------------------------------------------------------------------------------------
 			UInt64 time_current = Platform::TimeCurrent();
-			UInt64 time_delta   = time_current - time_previous;
-			Float64 frame_time  = static_cast<Float64>(time_delta) / static_cast<Float64>(time_clock_frequency);
-			frame_time          = Math::Min(frame_time, 0.25);  // NOTE: Prevent the `spiral of death`.
+			Float64 delta_time  = static_cast<Float64>(time_current - time_previous) / time_clock_frequency;
+			delta_time          = Math::Min(delta_time, 0.25);  // NOTE: Prevent the `spiral of death`.
 			time_previous       = time_current;
 
 			// ---------------------------------------------------------------------------------------------------------
@@ -209,7 +218,7 @@ namespace Orion::Engine
 			// ---------------------------------------------------------------------------------------------------------
 			// Stage: Run fixed timestep update.
 			// ---------------------------------------------------------------------------------------------------------
-			accumulator += frame_time;
+			accumulator += delta_time;
 			while (accumulator >= fixed_update_interval) {
 				_application->OnFixedUpdate(static_cast<Float32>(fixed_update_interval));
 				accumulator -= fixed_update_interval;
@@ -218,13 +227,28 @@ namespace Orion::Engine
 			// ---------------------------------------------------------------------------------------------------------
 			// Stage: Run variable timestep update.
 			// ---------------------------------------------------------------------------------------------------------
-			_application->OnUpdate(static_cast<Float32>(frame_time));
+			_application->OnUpdate(static_cast<Float32>(delta_time));
 
 			// ---------------------------------------------------------------------------------------------------------
 			// Stage: Render.
 			// ---------------------------------------------------------------------------------------------------------
 			Float64 alpha = accumulator / fixed_update_interval;
 			_application->OnRender(static_cast<Float32>(alpha));
+
+			// ---------------------------------------------------------------------------------------------------------
+			// Stage: Framer limiter.
+			// ---------------------------------------------------------------------------------------------------------
+			UInt32 frame_rate_target   = CVAR_Render_TargetFps.Value();
+			Bool8 has_frame_rate_limit = frame_rate_target > 0;
+			if (has_frame_rate_limit) {
+				time_current               = Platform::TimeCurrent();
+				Float64 frame_time_target  = 1.0 / frame_rate_target;
+				Float64 frame_time_elapsed = static_cast<Float64>(time_current - time_previous) / time_clock_frequency;
+				if (frame_time_elapsed < frame_rate_target) {
+					Float64 sleep_duration_milliseconds = (frame_time_target - frame_time_elapsed) * 1000.0;
+					Platform::ThreadSleep(static_cast<UInt32>(sleep_duration_milliseconds));
+				}
+			}
 		}
 	}
 }  // namespace Orion::Engine

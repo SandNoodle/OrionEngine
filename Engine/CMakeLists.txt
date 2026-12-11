@@ -108,10 +108,6 @@ if (NOT CMAKE_BUILD_TYPE)
     message(WARNING "Build type was not specified - defaulting to ${CMAKE_BUILD_TYPE}.")
 endif ()
 
-# --- [ Threading ] ---
-find_package(Threads REQUIRED)
-target_link_libraries(OrionEngine PUBLIC Threads::Threads)
-
 # --- [ Git ] ---
 find_package(Git)
 if (Git_FOUND)
@@ -140,6 +136,15 @@ target_compile_definitions(OrionEngine PUBLIC
 )
 
 # --- [ Libraries ] ---
+message(STATUS "--- [ Library: Threads ] ---")
+find_package(Threads REQUIRED)
+target_link_libraries(OrionEngine PUBLIC Threads::Threads)
+
+message(STATUS "--- [ Library: Native OS Libraries ] ---")
+target_link_libraries(OrionEngine PUBLIC
+        $<$<PLATFORM_ID:Windows>:winmm>
+)
+
 message(STATUS "--- [ Library: GLFW ] ---")
 add_subdirectory(ThirdParty/GLFW)
 

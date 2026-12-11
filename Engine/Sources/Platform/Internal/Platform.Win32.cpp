@@ -12,6 +12,7 @@
 #include <processthreadsapi.h>
 #include <synchapi.h>
 #include <sysinfoapi.h>
+#include <timeapi.h>
 #include <winbase.h>
 
 namespace Orion::Engine::Platform
@@ -24,6 +25,7 @@ namespace Orion::Engine::Platform
 		Memory::ArenaAllocator mutex_allocator;
 
 		LARGE_INTEGER clock_start_time;
+		UINT timer_period_resolution;
 
 		PlatformInfo platform_info;
 	} platform_state;
@@ -95,6 +97,16 @@ namespace Orion::Engine::Platform
 
 		// Query the performance counter, so we can normalize the TimeCurrent time later on.
 		QueryPerformanceCounter(&platform_state.clock_start_time);
+
+		// Query the min/max resolution for multimedia timers (but try to target 1ms if possible), so we can better
+		// control Sleep.
+		{
+			TIMECAPS tc;
+			if (timeGetDevCaps(&tc, sizeof(TIMECAPS)) != TIMERR_NOERROR) {
+				return false;
+			}
+			platform_state.timer_period_resolution = Math::Clamp<UINT>(1, tc.wPeriodMin, tc.wPeriodMax);
+		}
 
 		return true;
 	}
@@ -398,6 +410,13 @@ namespace Orion::Engine::Platform
 			CloseHandle(thread->handle);
 			thread->handle = nullptr;
 		}
+	}
+
+	void ThreadSleep(UInt32 milliseconds) noexcept
+	{
+		timeBeginPeriod(platform_state.timer_period_resolution);
+		Sleep(milliseconds);
+		timeEndPeriod(platform_state.timer_period_resolution);
 	}
 
 	Bool8 ThreadSetAffinity(PlatformThreadHandle thread, USize affinity) noexcept
