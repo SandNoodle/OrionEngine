@@ -80,7 +80,6 @@ set(OrionEngine_SOURCES
         Sources/Platform/Internal/Compiler.Gcc.h
         Sources/Platform/Internal/Compiler.Msvc.h
         Sources/Platform/Internal/Compiler.None.h
-        Sources/Platform/Internal/Platform.Android.cpp
         Sources/Platform/Internal/Platform.Linux.cpp
         Sources/Platform/Internal/Platform.Win32.cpp
         Sources/Platform/Compiler.h
