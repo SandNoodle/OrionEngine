@@ -26,9 +26,12 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		VkPhysicalDevice _physical_device{ VK_NULL_HANDLE };
 		VkDevice _logical_device{ VK_NULL_HANDLE };
 		VmaAllocator _vma_allocator{ VK_NULL_HANDLE };
+
 		QueueVk _queue_graphics{};
 		QueueVk _queue_compute{};
 		QueueVk _queue_transfer{};
+
+		VkSurfaceKHR _surface{ VK_NULL_HANDLE };
 
 		public:
 		RenderDeviceVk() noexcept                      = default;

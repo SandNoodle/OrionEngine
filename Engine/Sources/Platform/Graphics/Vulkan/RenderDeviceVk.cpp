@@ -24,15 +24,78 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 {
 	static constexpr UInt32 k_vulkan_api_version = VK_API_VERSION_1_3;
 
+	[[nodiscard]] static constexpr StringView VulkanResultName(VkResult result) noexcept
+	{
+#define ORION_VULKAN_RESULT_CASE(Case) \
+	case Case:                         \
+		return StringView(#Case);
+
+		switch (result) {
+			ORION_VULKAN_RESULT_CASE(VK_SUCCESS);
+			ORION_VULKAN_RESULT_CASE(VK_NOT_READY);
+			ORION_VULKAN_RESULT_CASE(VK_TIMEOUT);
+			ORION_VULKAN_RESULT_CASE(VK_EVENT_SET);
+			ORION_VULKAN_RESULT_CASE(VK_EVENT_RESET);
+			ORION_VULKAN_RESULT_CASE(VK_INCOMPLETE);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_HOST_MEMORY);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_DEVICE_MEMORY);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INITIALIZATION_FAILED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_DEVICE_LOST);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_MEMORY_MAP_FAILED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_LAYER_NOT_PRESENT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_EXTENSION_NOT_PRESENT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FEATURE_NOT_PRESENT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INCOMPATIBLE_DRIVER);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_TOO_MANY_OBJECTS);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FORMAT_NOT_SUPPORTED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FRAGMENTED_POOL);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_UNKNOWN);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_POOL_MEMORY);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_EXTERNAL_HANDLE);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FRAGMENTATION);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_OPAQUE_CAPTURE_ADDRESS);
+			ORION_VULKAN_RESULT_CASE(VK_PIPELINE_COMPILE_REQUIRED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_NOT_PERMITTED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_SURFACE_LOST_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_NATIVE_WINDOW_IN_USE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_SUBOPTIMAL_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_DATE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INCOMPATIBLE_DISPLAY_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VALIDATION_FAILED_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_SHADER_NV);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_IMAGE_USAGE_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PICTURE_LAYOUT_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_OPERATION_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_FORMAT_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_CODEC_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_STD_VERSION_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_THREAD_IDLE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_THREAD_DONE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_OPERATION_DEFERRED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_OPERATION_NOT_DEFERRED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_COMPRESSION_EXHAUSTED_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_INCOMPATIBLE_SHADER_BINARY_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_PIPELINE_BINARY_MISSING_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_NOT_ENOUGH_SPACE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_RESULT_MAX_ENUM);
+			default:
+				return StringView("Unknown");
+		}
+#undef ORION_VULKAN_RESULT_CASE
+	}
+
 	[[nodiscard]] static constexpr VkInstance CreateVulkanInstance() noexcept
 	{
 		if (!glfwInit()) {
-			ORION_LOG_FATAL("[Vulkan] Failed to initialize GLFW.");
+			ORION_LOG_ERROR("[Vulkan] Failed to create VkInstance, because GLFW failed to initialize.");
 			return VK_NULL_HANDLE;
 		}
 
 		if (volkInitialize() != VK_SUCCESS) {
-			ORION_LOG_FATAL("[Vulkan] Failed to initialize Volk.");
+			ORION_LOG_ERROR("[Vulkan] Failed to create VkInstance, because Volk failed to initialize.");
 			return VK_NULL_HANDLE;
 		}
 
@@ -63,8 +126,9 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			.ppEnabledExtensionNames = required_extensions,
 		};
 		VkInstance instance = VK_NULL_HANDLE;
-		if (vkCreateInstance(&instance_create_info, nullptr, &instance) != VK_SUCCESS) {
-			ORION_LOG_FATAL("[Vulkan] Failed to initialize Vulkan (VkInstance).");
+		if (VkResult result = vkCreateInstance(&instance_create_info, nullptr, &instance); result != VK_SUCCESS) {
+			ORION_LOG_ERROR("[Vulkan] Failed to create VkInstance, because call to vkCreateInstance has failed ({}).",
+			                VulkanResultName(result));
 			return VK_NULL_HANDLE;
 		}
 		volkLoadInstance(instance);
@@ -73,7 +137,8 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 
 	[[nodiscard]] static constexpr VkPhysicalDevice SelectPhysicalDevice(VkInstance instance) noexcept
 	{
-		ORION_ASSERT_DEBUG(instance != VK_NULL_HANDLE);
+		ORION_ASSERT(instance != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to select a VkPhysicalDevice, because VkInstance was invalid (VK_NULL_HANDLE).");
 
 		// 1. Acquire the list of physical devices present in the system.
 		UInt32 physical_devices_count = 0;
@@ -150,6 +215,9 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 
 	[[nodiscard]] static VkQueueData SelectLogicalDeviceQueues(VkPhysicalDevice physical_device)
 	{
+		ORION_ASSERT(physical_device != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to select VkQueue(s), because VkPhysicalDevice was invalid (VK_NULL_HANDLE).");
+
 		UInt32 queue_family_property_count{};
 		vkGetPhysicalDeviceQueueFamilyProperties2(physical_device, &queue_family_property_count, nullptr);
 
@@ -250,7 +318,9 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		ReadonlySpan<VkDeviceQueueCreateInfo> queue_create_infos) noexcept
 	{
 		ORION_ASSERT(physical_device != VK_NULL_HANDLE,
-		             "[Vulkan] Failed to create Logical Device, because Physical Device was invalid (VK_NULL_HANDLE).");
+		             "[Vulkan] Failed to create VkDevice, because VkPhysicalDevice was invalid (VK_NULL_HANDLE).");
+		ORION_ASSERT(queue_create_infos.Size() > 0,
+		             "[Vulkan] Failed to create VkDevice, because no VkDeviceQueueCreateInfo(s) were passed (size=0).");
 
 		static constexpr Array k_device_extensions_names = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
 
@@ -286,10 +356,10 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			.pEnabledFeatures        = &enabled_10_features,
 		};
 		VkDevice logical_device = VK_NULL_HANDLE;
-		VkResult logical_device_result
-		    = vkCreateDevice(physical_device, &logical_device_create_info, nullptr, &logical_device);
-		if (logical_device_result != VK_SUCCESS) {
-			ORION_LOG_FATAL("[Vulkan] Failed to create logical device (vkCreateDevice != VK_SUCCESS).");
+		VkResult result = vkCreateDevice(physical_device, &logical_device_create_info, nullptr, &logical_device);
+		if (result != VK_SUCCESS) {
+			ORION_LOG_ERROR("[Vulkan] Failed to create VkDevice, because call to vkCreateDevice has failed ({}).",
+			                VulkanResultName(result));
 			return VK_NULL_HANDLE;
 		}
 
@@ -302,7 +372,12 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 	                                                               VkPhysicalDevice physical_device,
 	                                                               VkDevice logical_device) noexcept
 	{
-		VmaAllocator vma_allocator = VK_NULL_HANDLE;
+		ORION_ASSERT(instance != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to create VmaAllocator, because VkInstance was invalid (VK_NULL_HANDLE).");
+		ORION_ASSERT(physical_device != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to create VmaAllocator, because VkPhysicalDevice was invalid (VK_NULL_HANDLE).");
+		ORION_ASSERT(logical_device != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to create VmaAllocator, because VkDevice was invalid (VK_NULL_HANDLE).");
 
 		VmaVulkanFunctions vma_vulkan_functions{};
 		VmaAllocatorCreateInfo vma_allocator_create_info{
@@ -319,8 +394,12 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			.pTypeExternalMemoryHandleTypes = nullptr,
 		};
 		vmaImportVulkanFunctionsFromVolk(&vma_allocator_create_info, &vma_vulkan_functions);
-		if (vmaCreateAllocator(&vma_allocator_create_info, &vma_allocator) != VK_SUCCESS) {
-			ORION_LOG_FATAL("[Vulkan] Failed to initialize the Vulkan Memory Allocator.");
+
+		VmaAllocator vma_allocator = VK_NULL_HANDLE;
+		if (VkResult result = vmaCreateAllocator(&vma_allocator_create_info, &vma_allocator); result != VK_SUCCESS) {
+			ORION_LOG_ERROR(
+				"[Vulkan] Failed to create VmaAllocator, because call to vmaCreateAllocator has failed ({}).",
+				VulkanResultName(result));
 			return VK_NULL_HANDLE;
 		}
 		return vma_allocator;
@@ -328,6 +407,9 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 
 	[[nodiscard]] static constexpr QueueVk GetLogicalQueue(VkDevice logical_device, UInt32 queue_index) noexcept
 	{
+		ORION_ASSERT(logical_device != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to acquire VkQueue, because VkDevice was invalid (VK_NULL_HANDLE).");
+
 		VkQueue queue = VK_NULL_HANDLE;
 		vkGetDeviceQueue(logical_device, queue_index, 0, &queue);
 		return (QueueVk){
@@ -337,17 +419,95 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		};
 	}
 
+	[[nodiscard]] static constexpr VkSurfaceKHR CreateSurface(VkInstance instance, GLFWwindow* window_handle) noexcept
+	{
+		ORION_ASSERT(instance != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to create VkSurfaceKHR, because VkDevice was invalid (VK_NULL_HANDLE).");
+		ORION_ASSERT(window_handle != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to create VkSurfaceKHR, because GLFWwindow was invalid (nullptr).");
+
+		VkSurfaceKHR surface = VK_NULL_HANDLE;
+		if (VkResult result = glfwCreateWindowSurface(instance, window_handle, nullptr, &surface);
+		    result != VK_SUCCESS) {
+			ORION_LOG_ERROR(
+				"[Vulkan] Failed to create VkSurfaceKHR, because call to glfwCreateWindowSurface has failed ({}).",
+				VulkanResultName(result));
+			return VK_NULL_HANDLE;
+		}
+		return surface;
+	}
+
+	// TODO(SandNoodle): Move this out of the RenderDevice.
+	// TODO(SandNoodle): Drop the GLFW dependency?
+	[[nodiscard]] static constexpr GLFWwindow* CreateWindow() noexcept
+	{
+		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+
+		glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
+		glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+		glfwWindowHint(GLFW_CENTER_CURSOR, GLFW_TRUE);
+		glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
+
+		// TODO(SandNoodle): Make these configurable.
+		GLFWwindow* window = glfwCreateWindow(1280, 720, ORION_ENGINE_NAME, nullptr, nullptr);
+		if (!window) [[unlikely]] {
+			ORION_LOG_FATAL("[Vulkan] Failed to create GLFWWindow, because call to glfwCreateWindow has failed.");
+			return nullptr;
+		}
+		return window;
+	}
+
+#define ORION_VULKAN_CHECK_INITIALIZED(Handle)     \
+	if ((Handle) == VK_NULL_HANDLE) [[unlikely]] { \
+		return false;                              \
+	}
+
 	Bool8 RenderDeviceVk::Initialize() noexcept
 	{
-		VkInstance instance              = CreateVulkanInstance();
-		VkPhysicalDevice physical_device = SelectPhysicalDevice(instance);
-		VkQueueData queue_data           = SelectLogicalDeviceQueues(physical_device);
-		VkDevice logical_device    = CreateLogicalDevice(physical_device, ReadonlySpan(queue_data.queue_create_infos));
-		VmaAllocator vma_allocator = CreateVmaAllocator(instance, physical_device, logical_device);
-		QueueVk queue_graphics     = GetLogicalQueue(logical_device, queue_data.queue_index_graphics);
-		QueueVk queue_compute      = GetLogicalQueue(logical_device, queue_data.queue_index_compute);
-		QueueVk queue_transfer     = GetLogicalQueue(logical_device, queue_data.queue_index_transfer);
+		// -------------------------------------------------------------------------------- //
+		// Stage: Create Vulkan instance (VkInstance).
+		// -------------------------------------------------------------------------------- //
+		VkInstance instance = CreateVulkanInstance();
+		ORION_VULKAN_CHECK_INITIALIZED(instance);
 
+		// -------------------------------------------------------------------------------- //
+		// Stage: Select best physical device.
+		// -------------------------------------------------------------------------------- //
+		VkPhysicalDevice physical_device = SelectPhysicalDevice(instance);
+		ORION_VULKAN_CHECK_INITIALIZED(physical_device);
+
+		// -------------------------------------------------------------------------------- //
+		// Stage: Create logical device (VkDevice) & query its queues (VkQueue(s)).
+		// -------------------------------------------------------------------------------- //
+		VkQueueData queue_data  = SelectLogicalDeviceQueues(physical_device);
+		VkDevice logical_device = CreateLogicalDevice(physical_device, ReadonlySpan(queue_data.queue_create_infos));
+		QueueVk queue_graphics  = GetLogicalQueue(logical_device, queue_data.queue_index_graphics);
+		QueueVk queue_compute   = GetLogicalQueue(logical_device, queue_data.queue_index_compute);
+		QueueVk queue_transfer  = GetLogicalQueue(logical_device, queue_data.queue_index_transfer);
+		ORION_VULKAN_CHECK_INITIALIZED(logical_device);
+
+		// -------------------------------------------------------------------------------- //
+		// Stage: Create Vulkan Memory Allocator (VMA)
+		// -------------------------------------------------------------------------------- //
+		VmaAllocator vma_allocator = CreateVmaAllocator(instance, physical_device, logical_device);
+		ORION_VULKAN_CHECK_INITIALIZED(vma_allocator);
+
+		GLFWwindow* window_handle = CreateWindow();
+		ORION_VULKAN_CHECK_INITIALIZED(window_handle);
+
+		// -------------------------------------------------------------------------------- //
+		// Stage: Create surface (VkSurfaceKHR)
+		// -------------------------------------------------------------------------------- //
+		VkSurfaceKHR surface = CreateSurface(instance, window_handle);
+		ORION_VULKAN_CHECK_INITIALIZED(surface);
+
+		// -------------------------------------------------------------------------------- //
+		// Stage: Create Swapchain (VkSwapchain)
+		// -------------------------------------------------------------------------------- //
+
+		// -------------------------------------------------------------------------------- //
+		// Stage: Initialize members.
+		// -------------------------------------------------------------------------------- //
 		_instance        = instance;
 		_physical_device = physical_device;
 		_logical_device  = logical_device;
@@ -355,12 +515,16 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		_queue_graphics  = queue_graphics;
 		_queue_compute   = queue_compute;
 		_queue_transfer  = queue_transfer;
+		_surface         = surface;
 
 		return true;
 	}
+#undef ORION_VULKAN_CHECK_INITIALIZED
 
 	Bool8 RenderDeviceVk::Shutdown() noexcept
 	{
+		vkDeviceWaitIdle(_logical_device);
+
 		// TODO(SandNoodle): Destroy + Allocation callbacks.
 		vkDestroyDevice(_logical_device, nullptr);
 		vkDestroyInstance(_instance, nullptr);
