@@ -12,13 +12,6 @@
 
 namespace Orion::Engine::Platform::Graphics::Vulkan
 {
-	struct QueueVk
-	{
-		VkQueue queue{ VK_NULL_HANDLE };
-		UInt32 queue_index{ 0UL };
-		UInt32 queue_family_index{ 0UL };
-	};
-
 	class RenderDeviceVk
 	{
 		private:
@@ -27,11 +20,15 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		VkDevice _logical_device{ VK_NULL_HANDLE };
 		VmaAllocator _vma_allocator{ VK_NULL_HANDLE };
 
-		QueueVk _queue_graphics{};
-		QueueVk _queue_compute{};
-		QueueVk _queue_transfer{};
+		VkQueue _queue_graphics{ VK_NULL_HANDLE };
+		VkQueue _queue_compute{ VK_NULL_HANDLE };
+		VkQueue _queue_transfer{ VK_NULL_HANDLE };
+		UInt32 _queue_graphics_index{ 0UL };
+		UInt32 _queue_compute_index{ 0UL };
+		UInt32 _queue_transfer_index{ 0UL };
 
 		VkSurfaceKHR _surface{ VK_NULL_HANDLE };
+		VkSwapchainKHR _swapchain{ VK_NULL_HANDLE };
 
 		public:
 		RenderDeviceVk() noexcept                      = default;

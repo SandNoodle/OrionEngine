@@ -22,69 +22,87 @@ ORION_IGNORE_ALL_WARNINGS_END
 
 namespace Orion::Engine::Platform::Graphics::Vulkan
 {
-	static constexpr UInt32 k_vulkan_api_version = VK_API_VERSION_1_3;
+	static constexpr UInt32 k_vulkan_api_version  = VK_API_VERSION_1_3;
+	static constexpr UInt32 k_invalid_queue_index = NumericLimits<UInt32>::Max();
 
-	[[nodiscard]] static constexpr StringView VulkanResultName(VkResult result) noexcept
+	// TODO(SandnNoodle): Move out.
+	/// @brief TODO
+	enum class VSyncMode : UInt8
 	{
-#define ORION_VULKAN_RESULT_CASE(Case) \
-	case Case:                         \
-		return StringView(#Case);
+		/// @brief TODO
+		Off,
 
-		switch (result) {
-			ORION_VULKAN_RESULT_CASE(VK_SUCCESS);
-			ORION_VULKAN_RESULT_CASE(VK_NOT_READY);
-			ORION_VULKAN_RESULT_CASE(VK_TIMEOUT);
-			ORION_VULKAN_RESULT_CASE(VK_EVENT_SET);
-			ORION_VULKAN_RESULT_CASE(VK_EVENT_RESET);
-			ORION_VULKAN_RESULT_CASE(VK_INCOMPLETE);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_HOST_MEMORY);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_DEVICE_MEMORY);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_INITIALIZATION_FAILED);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_DEVICE_LOST);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_MEMORY_MAP_FAILED);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_LAYER_NOT_PRESENT);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_EXTENSION_NOT_PRESENT);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_FEATURE_NOT_PRESENT);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_INCOMPATIBLE_DRIVER);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_TOO_MANY_OBJECTS);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_FORMAT_NOT_SUPPORTED);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_FRAGMENTED_POOL);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_UNKNOWN);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_POOL_MEMORY);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_EXTERNAL_HANDLE);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_FRAGMENTATION);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_OPAQUE_CAPTURE_ADDRESS);
-			ORION_VULKAN_RESULT_CASE(VK_PIPELINE_COMPILE_REQUIRED);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_NOT_PERMITTED);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_SURFACE_LOST_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_NATIVE_WINDOW_IN_USE_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_SUBOPTIMAL_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_DATE_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_INCOMPATIBLE_DISPLAY_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_VALIDATION_FAILED_EXT);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_SHADER_NV);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_IMAGE_USAGE_NOT_SUPPORTED_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PICTURE_LAYOUT_NOT_SUPPORTED_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_OPERATION_NOT_SUPPORTED_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_FORMAT_NOT_SUPPORTED_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_CODEC_NOT_SUPPORTED_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_STD_VERSION_NOT_SUPPORTED_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT);
-			ORION_VULKAN_RESULT_CASE(VK_THREAD_IDLE_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_THREAD_DONE_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_OPERATION_DEFERRED_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_OPERATION_NOT_DEFERRED_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_COMPRESSION_EXHAUSTED_EXT);
-			ORION_VULKAN_RESULT_CASE(VK_INCOMPATIBLE_SHADER_BINARY_EXT);
-			ORION_VULKAN_RESULT_CASE(VK_PIPELINE_BINARY_MISSING_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_ERROR_NOT_ENOUGH_SPACE_KHR);
-			ORION_VULKAN_RESULT_CASE(VK_RESULT_MAX_ENUM);
-			default:
-				return StringView("Unknown");
+		/// @brief TODO
+		Adaptive,
+
+		/// @brief TODO
+		On,
+	};
+
+	/// @brief TODO
+	[[nodiscard]] static constexpr ReadonlySpan<VkPresentModeKHR> GetPreferredPresentModes(VSyncMode mode) noexcept
+	{
+		if (mode == VSyncMode::Off) {
+			static Array k_present_modes = {
+				VK_PRESENT_MODE_IMMEDIATE_KHR,
+				VK_PRESENT_MODE_MAILBOX_KHR,
+				VK_PRESENT_MODE_FIFO_RELAXED_KHR,
+			};
+			return ReadonlySpan<VkPresentModeKHR>(k_present_modes);
 		}
-#undef ORION_VULKAN_RESULT_CASE
+
+		if (mode == VSyncMode::Adaptive) {
+			static Array k_present_modes = {
+				VK_PRESENT_MODE_MAILBOX_KHR,
+				VK_PRESENT_MODE_FIFO_RELAXED_KHR,
+			};
+			return ReadonlySpan<VkPresentModeKHR>(k_present_modes);
+		}
+
+		if (mode == VSyncMode::On) {
+			static Array k_present_modes = {
+				VK_PRESENT_MODE_FIFO_KHR,
+			};
+			return ReadonlySpan<VkPresentModeKHR>(k_present_modes);
+		}
+
+		ORION_NOT_IMPLEMENTED("unhandled VSyncMode case");
+	}
+
+	struct VkQueueData
+	{
+		Vector<VkDeviceQueueCreateInfo> queue_create_infos{};
+		Vector<Float32> queue_priorities{};
+		UInt32 queue_graphics_index = k_invalid_queue_index;
+		UInt32 queue_compute_index  = k_invalid_queue_index;
+		UInt32 queue_transfer_index = k_invalid_queue_index;
+	};
+
+	/// @brief Returns the stringified name of the VkResult.
+	/// @param [IN, REQUIRED] result VkResult to be stringified.
+	[[nodiscard]] static constexpr StringView VulkanResultName(VkResult result) noexcept;
+
+	enum class VulkanQueryCheckType : UInt8
+	{
+		CheckWithCount,
+		CheckWithoutCount,
+
+		Default = CheckWithCount,
+	};
+
+	/// @brief Verifies if call to the Vulkan's queryable function was successful.
+	/// @param [IN, REQUIRED] result Result returned by the query function.
+	/// @param [IN, REQUIRED] count Count of elements returned by the query function.
+	/// @return Returns true if \p result is one of VK_SUCCESS or VK_INCOMPLETE and count > 0;
+	template <VulkanQueryCheckType CheckType = VulkanQueryCheckType::Default>
+	[[nodiscard]] static constexpr Bool8 IsVulkanQueryCallSuccessful(VkResult result, UInt32 count) noexcept
+	{
+		if constexpr (CheckType == VulkanQueryCheckType::CheckWithCount) {
+			if (count == 0) {
+				return false;
+			}
+		}
+		return result == VK_SUCCESS || result == VK_INCOMPLETE;
 	}
 
 	[[nodiscard]] static constexpr VkInstance CreateVulkanInstance() noexcept
@@ -99,6 +117,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			return VK_NULL_HANDLE;
 		}
 
+		// TODO(SandNoodle): Make pApplicationName and pApplicationVersion configurable.
 		VkApplicationInfo application_info{
 			.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO,
 			.pNext              = nullptr,
@@ -143,20 +162,24 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// 1. Acquire the list of physical devices present in the system.
 		UInt32 physical_devices_count = 0;
 		VkResult result               = vkEnumeratePhysicalDevices(instance, &physical_devices_count, nullptr);
-		if (!(result == VK_SUCCESS || result == VK_INCOMPLETE) || physical_devices_count == 0) {
-			ORION_LOG_FATAL(
-				"[Vulkan] Failed to acquire amount of physical devices present in the system "
-				"(vkEnumeratePhysicalDevices != VK_SUCCESS | VK_INCOMPLETE || count == 0).");
+		if (!IsVulkanQueryCallSuccessful(result, physical_devices_count)) {
+			ORION_LOG_ERROR(
+				"[Vulkan] Failed to acquire the count of VkPhysicalDevices(s) supported by the platform, because call "
+				"to vkEnumeratePhysicalDevices has failed (result={}, count={}).",
+				VulkanResultName(result),
+				physical_devices_count);
 			return VK_NULL_HANDLE;
 		}
 
 		Vector<VkPhysicalDevice> physical_devices{};
 		physical_devices.AddZeroed(physical_devices_count);
 		result = vkEnumeratePhysicalDevices(instance, &physical_devices_count, physical_devices.Data());
-		if (!(result == VK_SUCCESS || result == VK_INCOMPLETE || physical_devices_count == 0)) {
-			ORION_LOG_FATAL(
-				"[Vulkan] Failed to acquire physical devices present in the system "
-				"(vkEnumeratePhysicalDevices != VK_SUCCESS | VK_INCOMPLETE || count == 0).");
+		if (!IsVulkanQueryCallSuccessful(result, physical_devices_count)) {
+			ORION_LOG_ERROR(
+				"[Vulkan] Failed to acquire VkPhysicalDevices(s) supported by the platform, because call to "
+				"vkEnumeratePhysicalDevices has failed (result={}, count={}).",
+				VulkanResultName(result),
+				physical_devices_count);
 			return VK_NULL_HANDLE;
 		}
 
@@ -200,19 +223,6 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		return (flags & requested_flags) == requested_flags;
 	}
 
-	static constexpr UInt32 k_invalid_queue_index = NumericLimits<UInt32>::Max();
-	namespace
-	{
-		struct VkQueueData
-		{
-			Vector<VkDeviceQueueCreateInfo> queue_create_infos{};
-			Vector<Float32> queue_priorities{};
-			UInt32 queue_index_graphics = k_invalid_queue_index;
-			UInt32 queue_index_compute  = k_invalid_queue_index;
-			UInt32 queue_index_transfer = k_invalid_queue_index;
-		};
-	}  // namespace
-
 	[[nodiscard]] static VkQueueData SelectLogicalDeviceQueues(VkPhysicalDevice physical_device)
 	{
 		ORION_ASSERT(physical_device != VK_NULL_HANDLE,
@@ -234,7 +244,6 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			physical_device, &queue_family_property_count, queue_family_properties.Data());
 
 		VkQueueData queue_data{};
-
 		UInt32 queue_family_properties_size = static_cast<UInt32>(queue_family_properties.Size());
 		UInt32 queue_priorities_needed      = 0;
 		for (UInt32 family_index = 0; family_index < queue_family_properties_size; ++family_index) {
@@ -244,40 +253,35 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 
 			// Prefer Queue Families which support all the requested queue types.
 			if (VkHasAllFlags(queue_flags, VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT | VK_QUEUE_TRANSFER_BIT)) {
-				queue_data.queue_index_graphics = family_index;
-				queue_data.queue_index_compute  = family_index;
-				queue_data.queue_index_transfer = family_index;
+				queue_data.queue_graphics_index = family_index;
+				queue_data.queue_compute_index  = family_index;
+				queue_data.queue_transfer_index = family_index;
 
-				Vector<Float32> queue_priorities{};
-				queue_priorities.Reserve(queue_count);
-				for (USize queue_priority_index = 0; queue_priority_index < queue_count; ++queue_priority_index) {
-					queue_priorities.Add(static_cast<Float32>(queue_priority_index));
-				}
 				queue_data.queue_create_infos.AddConstruct(VkDeviceQueueCreateInfo{
 					.sType            = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
 					.pNext            = nullptr,
 					.flags            = 0,
 					.queueFamilyIndex = family_index,
 					.queueCount       = queue_count,
-					.pQueuePriorities = queue_priorities.Data(),
+					.pQueuePriorities = nullptr,
 				});
 				queue_priorities_needed = queue_count;
 				break;
 			}
 
 			if (VkHasAllFlags(queue_flags, VK_QUEUE_GRAPHICS_BIT)
-			    && queue_data.queue_index_graphics == k_invalid_queue_index) {
-				queue_data.queue_index_graphics = family_index;
+			    && queue_data.queue_graphics_index == k_invalid_queue_index) {
+				queue_data.queue_graphics_index = family_index;
 				is_valid_queue                  = true;
 			}
 			if (VkHasAllFlags(queue_flags, VK_QUEUE_COMPUTE_BIT)
-			    && queue_data.queue_index_compute == k_invalid_queue_index) {
-				queue_data.queue_index_compute = family_index;
+			    && queue_data.queue_compute_index == k_invalid_queue_index) {
+				queue_data.queue_compute_index = family_index;
 				is_valid_queue                 = true;
 			}
 			if (VkHasAllFlags(queue_flags, VK_QUEUE_TRANSFER_BIT)
-			    && queue_data.queue_index_transfer == k_invalid_queue_index) {
-				queue_data.queue_index_transfer = family_index;
+			    && queue_data.queue_transfer_index == k_invalid_queue_index) {
+				queue_data.queue_transfer_index = family_index;
 				is_valid_queue                  = true;
 			}
 
@@ -297,6 +301,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			queue_priorities_needed += queue_count;
 		}
 
+		// Calculate queue priorities.
 		queue_data.queue_priorities.AddZeroed(queue_priorities_needed);
 		Float32* current_queue_priority = queue_data.queue_priorities.Data();
 		for (USize index = 0; index < queue_data.queue_create_infos.Size(); ++index) {
@@ -405,18 +410,14 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		return vma_allocator;
 	}
 
-	[[nodiscard]] static constexpr QueueVk GetLogicalQueue(VkDevice logical_device, UInt32 queue_index) noexcept
+	[[nodiscard]] static constexpr VkQueue GetLogicalQueue(VkDevice logical_device, UInt32 queue_index) noexcept
 	{
 		ORION_ASSERT(logical_device != VK_NULL_HANDLE,
 		             "[Vulkan] Failed to acquire VkQueue, because VkDevice was invalid (VK_NULL_HANDLE).");
 
 		VkQueue queue = VK_NULL_HANDLE;
 		vkGetDeviceQueue(logical_device, queue_index, 0, &queue);
-		return (QueueVk){
-			.queue              = queue,
-			.queue_index        = 0,
-			.queue_family_index = queue_index,
-		};
+		return queue;
 	}
 
 	[[nodiscard]] static constexpr VkSurfaceKHR CreateSurface(VkInstance instance, GLFWwindow* window_handle) noexcept
@@ -437,6 +438,196 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		return surface;
 	}
 
+	[[nodiscard]] static constexpr VkSwapchainKHR CreateSwapchain(VkDevice logical_device,
+	                                                              VkPhysicalDevice physical_device,
+	                                                              VkSurfaceKHR surface) noexcept
+	{
+		ORION_ASSERT(physical_device != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to acquire VkSurfaceCapabilitiesKHR, because VkPhysicalDevice was invalid "
+		             "(VK_NULL_HANDLE).");
+		ORION_ASSERT(
+			surface != VK_NULL_HANDLE,
+			"[Vulkan] Failed to acquire VkSurfaceCapabilitiesKHR, because VkSurfaceKHR was invalid (VK_NULL_HANDLE).");
+
+		// -------------------------------------------------------------------------------- //
+		// Query surface capabilities.
+		// -------------------------------------------------------------------------------- //
+		VkSurfaceCapabilitiesKHR surface_capabilities;
+		{
+			VkResult surface_capabilities_result
+			    = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physical_device, surface, &surface_capabilities);
+			if (surface_capabilities_result != VK_SUCCESS) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire VkSurfaceCapabilitiesKHR, because call to "
+					"vkGetPhysicalDeviceSurfaceCapabilitiesKHR has failed ({}).",
+					VulkanResultName(surface_capabilities_result));
+				return VK_NULL_HANDLE;
+			}
+		}
+
+		// -------------------------------------------------------------------------------- //
+		// Query supported surface formats.
+		// -------------------------------------------------------------------------------- //
+		// NOTE: VK_FORMAT_R8G8B8_UNORM format and VK_COLOR_SPACE_SRGB_NONLINEAR_KHR color space are guaranteed to be
+		// available by the Vulkan spec.
+		VkSurfaceFormatKHR surface_format = {
+			.format     = VK_FORMAT_R8G8B8_UNORM,
+			.colorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR,
+		};
+		{
+			UInt32 surface_formats_count = 0UL;
+			VkResult surface_formats_result
+			    = vkGetPhysicalDeviceSurfaceFormatsKHR(physical_device, surface, &surface_formats_count, nullptr);
+			if (!IsVulkanQueryCallSuccessful<VulkanQueryCheckType::CheckWithoutCount>(surface_formats_result,
+			                                                                          surface_formats_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire the count of VkSurfaceFormatKHR(s) supported by the VkPhysicalDevice, "
+					"because call to vkGetPhysicalDeviceSurfaceFormatsKHR has failed (result={}, count={}).",
+					VulkanResultName(surface_formats_result),
+					surface_formats_count);
+				return VK_NULL_HANDLE;
+			}
+
+			Vector<VkSurfaceFormatKHR> surface_formats{};
+			surface_formats.AddZeroed(surface_formats_count);
+			surface_formats_result = vkGetPhysicalDeviceSurfaceFormatsKHR(
+				physical_device, surface, &surface_formats_count, surface_formats.Data());
+			if (!IsVulkanQueryCallSuccessful<VulkanQueryCheckType::CheckWithoutCount>(surface_formats_result,
+			                                                                          surface_formats_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire VkSurfaceFormatKHR(s) supported by the VkPhysicalDevice, because call "
+					"to vkGetPhysicalDeviceSurfaceFormatsKHR has failed (result={}, count={}).",
+					VulkanResultName(surface_formats_result),
+					surface_formats_count);
+				return VK_NULL_HANDLE;
+			}
+
+			for (USize index = 0UL; index < surface_formats.Size(); ++index) {
+				VkSurfaceFormatKHR candidate_surface_format = surface_formats[index];
+
+				// TODO(SandNoodle): Find a better way of choosing preferred surface formats.
+				if (candidate_surface_format.format == VK_FORMAT_R8G8B8_UNORM
+				    && candidate_surface_format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+					surface_format = candidate_surface_format;
+					break;
+				}
+			}
+
+			// NOTE: In case of not getting the preferred VkSurfaceFormatKHR - take the first one.
+			if (surface_formats_count > 0) [[likely]] {
+				surface_format = surface_formats[0];
+			}
+		}
+
+		// -------------------------------------------------------------------------------- //
+		// Query supported present modes.
+		// -------------------------------------------------------------------------------- //
+		// NOTE: VK_PRESENT_MODE_FIFO_KHR is the only mode that is guaranteed to be available by the Vulkan spec.
+		VkPresentModeKHR present_mode = VK_PRESENT_MODE_FIFO_KHR;
+		{
+			UInt32 present_modes_count = 0UL;
+			VkResult present_mode_result
+			    = vkGetPhysicalDeviceSurfacePresentModesKHR(physical_device, surface, &present_modes_count, nullptr);
+			if (!IsVulkanQueryCallSuccessful(present_mode_result, present_modes_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire the amount of VkPresentModeKHR(s) supported by the VkPhysicalDevice, "
+					"because call to vkGetPhysicalDeviceSurfacePresentModesKHR has failed (result={}, count={}).",
+					VulkanResultName(present_mode_result),
+					present_modes_count);
+				return VK_NULL_HANDLE;
+			}
+
+			Vector<VkPresentModeKHR> present_modes{};
+			present_modes.AddZeroed(present_modes_count);
+			present_mode_result = vkGetPhysicalDeviceSurfacePresentModesKHR(
+				physical_device, surface, &present_modes_count, present_modes.Data());
+			if (!IsVulkanQueryCallSuccessful(present_mode_result, present_modes_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire VkPresentModeKHR(s) supported by the VkPhysicalDevice, "
+					"because call to vkGetPhysicalDeviceSurfacePresentModesKHR has failed (result={}, count={}).",
+					VulkanResultName(present_mode_result),
+					present_modes_count);
+				return VK_NULL_HANDLE;
+			}
+
+			// TODO(SandNoodle): Make this configurable.
+			// Select the preferred present mode based on the VSyncMode.
+			VSyncMode vsync_mode                                   = VSyncMode::Off;
+			ReadonlySpan<VkPresentModeKHR> preferred_present_modes = GetPreferredPresentModes(vsync_mode);
+			Bool8 has_found_preferred_present_mode                 = false;
+			for (VkPresentModeKHR preferred_present_mode : preferred_present_modes) {
+				for (VkPresentModeKHR candidate_present_mode : present_modes) {
+					if (preferred_present_mode == candidate_present_mode) {
+						present_mode                     = candidate_present_mode;
+						has_found_preferred_present_mode = true;
+						break;
+					}
+				}
+
+				if (has_found_preferred_present_mode) {
+					break;
+				}
+			}
+		}
+
+		// -------------------------------------------------------------------------------- //
+		// Determine swapchain image's VkExtent2D.
+		// -------------------------------------------------------------------------------- //
+		VkExtent2D image_extent = surface_capabilities.currentExtent;
+		{
+			Bool8 is_manual_extent = image_extent.width == 0xFFFFFFFF || image_extent.height == 0xFFFFFFFF;
+			if (is_manual_extent) {
+				// TODO(SandNoodle): Make this configurable based on window's size.
+				image_extent = VkExtent2D{ .width = 1920, .height = 1080 };
+			}
+			VkExtent2D extent_min = surface_capabilities.minImageExtent;
+			VkExtent2D extent_max = surface_capabilities.maxImageExtent;
+			image_extent.width    = Math::Clamp<UInt32>(image_extent.width, extent_min.width, extent_max.width);
+			image_extent.height   = Math::Clamp<UInt32>(image_extent.height, extent_min.height, extent_max.height);
+		}
+
+		// -------------------------------------------------------------------------------- //
+		// Determine swapchain image count.
+		// -------------------------------------------------------------------------------- //
+		UInt32 image_count_min = surface_capabilities.minImageCount;
+		UInt32 image_count_max = surface_capabilities.maxImageCount;
+		UInt32 image_count     = Math::Clamp<UInt32>(2, image_count_min, image_count_max);
+
+		// -------------------------------------------------------------------------------- //
+		// Create the swapchain.
+		// -------------------------------------------------------------------------------- //
+		VkSwapchainCreateInfoKHR swapchain_create_info{
+			.sType                 = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
+			.pNext                 = nullptr,
+			.flags                 = 0,
+			.surface               = surface,
+			.minImageCount         = image_count,
+			.imageFormat           = surface_format.format,
+			.imageColorSpace       = surface_format.colorSpace,
+			.imageExtent           = image_extent,
+			.imageArrayLayers      = 1,
+			.imageUsage            = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+			.imageSharingMode      = VK_SHARING_MODE_EXCLUSIVE,  // NOTE: We assume graphics queue can also present!
+			.queueFamilyIndexCount = 0,
+			.pQueueFamilyIndices   = nullptr,
+			.preTransform          = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
+			.compositeAlpha        = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+			.presentMode           = present_mode,
+			.clipped               = VK_FALSE,
+			.oldSwapchain          = VK_NULL_HANDLE,
+		};
+		VkSwapchainKHR swapchain = VK_NULL_HANDLE;
+		VkResult result          = vkCreateSwapchainKHR(logical_device, &swapchain_create_info, nullptr, &swapchain);
+		if (result != VK_SUCCESS) [[unlikely]] {
+			ORION_LOG_ERROR(
+				"[Vulkan] Failed to create VkSwapchainKHR, because call to vkCreateSwapchainKHR has failed ({}).",
+				VulkanResultName(result));
+			return VK_NULL_HANDLE;
+		}
+
+		return swapchain;
+	}
+
 	// TODO(SandNoodle): Move this out of the RenderDevice.
 	// TODO(SandNoodle): Drop the GLFW dependency?
 	[[nodiscard]] static constexpr GLFWwindow* CreateWindow() noexcept
@@ -451,7 +642,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// TODO(SandNoodle): Make these configurable.
 		GLFWwindow* window = glfwCreateWindow(1280, 720, ORION_ENGINE_NAME, nullptr, nullptr);
 		if (!window) [[unlikely]] {
-			ORION_LOG_FATAL("[Vulkan] Failed to create GLFWWindow, because call to glfwCreateWindow has failed.");
+			ORION_LOG_ERROR("[Vulkan] Failed to create GLFWWindow, because call to glfwCreateWindow has failed.");
 			return nullptr;
 		}
 		return window;
@@ -460,6 +651,11 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 #define ORION_VULKAN_CHECK_INITIALIZED(Handle)     \
 	if ((Handle) == VK_NULL_HANDLE) [[unlikely]] { \
 		return false;                              \
+	}
+
+#define ORION_VULKAN_CHECK_INITIALIZED_OPTIONAL(Handle) \
+	if ((Handle).IsNull()) [[unlikely]] {               \
+		return false;                                   \
 	}
 
 	Bool8 RenderDeviceVk::Initialize() noexcept
@@ -471,7 +667,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		ORION_VULKAN_CHECK_INITIALIZED(instance);
 
 		// -------------------------------------------------------------------------------- //
-		// Stage: Select best physical device.
+		// Stage: Select physical device (VkPhysicalDevice).
 		// -------------------------------------------------------------------------------- //
 		VkPhysicalDevice physical_device = SelectPhysicalDevice(instance);
 		ORION_VULKAN_CHECK_INITIALIZED(physical_device);
@@ -481,9 +677,9 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// -------------------------------------------------------------------------------- //
 		VkQueueData queue_data  = SelectLogicalDeviceQueues(physical_device);
 		VkDevice logical_device = CreateLogicalDevice(physical_device, ReadonlySpan(queue_data.queue_create_infos));
-		QueueVk queue_graphics  = GetLogicalQueue(logical_device, queue_data.queue_index_graphics);
-		QueueVk queue_compute   = GetLogicalQueue(logical_device, queue_data.queue_index_compute);
-		QueueVk queue_transfer  = GetLogicalQueue(logical_device, queue_data.queue_index_transfer);
+		VkQueue queue_graphics  = GetLogicalQueue(logical_device, queue_data.queue_graphics_index);
+		VkQueue queue_compute   = GetLogicalQueue(logical_device, queue_data.queue_compute_index);
+		VkQueue queue_transfer  = GetLogicalQueue(logical_device, queue_data.queue_transfer_index);
 		ORION_VULKAN_CHECK_INITIALIZED(logical_device);
 
 		// -------------------------------------------------------------------------------- //
@@ -504,6 +700,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// -------------------------------------------------------------------------------- //
 		// Stage: Create Swapchain (VkSwapchain)
 		// -------------------------------------------------------------------------------- //
+		VkSwapchainKHR swapchain = CreateSwapchain(logical_device, physical_device, surface);
 
 		// -------------------------------------------------------------------------------- //
 		// Stage: Initialize members.
@@ -512,14 +709,21 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		_physical_device = physical_device;
 		_logical_device  = logical_device;
 		_vma_allocator   = vma_allocator;
-		_queue_graphics  = queue_graphics;
-		_queue_compute   = queue_compute;
-		_queue_transfer  = queue_transfer;
-		_surface         = surface;
+
+		_queue_graphics       = queue_graphics;
+		_queue_compute        = queue_compute;
+		_queue_transfer       = queue_transfer;
+		_queue_graphics_index = queue_data.queue_graphics_index;
+		_queue_compute_index  = queue_data.queue_compute_index;
+		_queue_transfer_index = queue_data.queue_transfer_index;
+
+		_surface   = surface;
+		_swapchain = swapchain;
 
 		return true;
 	}
 #undef ORION_VULKAN_CHECK_INITIALIZED
+#undef ORION_VULKAN_CHECK_INITIALIZED_OPTIONAL
 
 	Bool8 RenderDeviceVk::Shutdown() noexcept
 	{
@@ -530,6 +734,69 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		vkDestroyInstance(_instance, nullptr);
 		vmaDestroyAllocator(_vma_allocator);
 		return true;
+	}
+
+	[[nodiscard]] static constexpr StringView VulkanResultName(VkResult result) noexcept
+	{
+#define ORION_VULKAN_RESULT_CASE(Case) \
+	case Case:                         \
+		return StringView(#Case);
+
+		switch (result) {
+			ORION_VULKAN_RESULT_CASE(VK_SUCCESS);
+			ORION_VULKAN_RESULT_CASE(VK_NOT_READY);
+			ORION_VULKAN_RESULT_CASE(VK_TIMEOUT);
+			ORION_VULKAN_RESULT_CASE(VK_EVENT_SET);
+			ORION_VULKAN_RESULT_CASE(VK_EVENT_RESET);
+			ORION_VULKAN_RESULT_CASE(VK_INCOMPLETE);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_HOST_MEMORY);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_DEVICE_MEMORY);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INITIALIZATION_FAILED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_DEVICE_LOST);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_MEMORY_MAP_FAILED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_LAYER_NOT_PRESENT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_EXTENSION_NOT_PRESENT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FEATURE_NOT_PRESENT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INCOMPATIBLE_DRIVER);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_TOO_MANY_OBJECTS);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FORMAT_NOT_SUPPORTED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FRAGMENTED_POOL);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_UNKNOWN);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_POOL_MEMORY);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_EXTERNAL_HANDLE);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FRAGMENTATION);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_OPAQUE_CAPTURE_ADDRESS);
+			ORION_VULKAN_RESULT_CASE(VK_PIPELINE_COMPILE_REQUIRED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_NOT_PERMITTED);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_SURFACE_LOST_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_NATIVE_WINDOW_IN_USE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_SUBOPTIMAL_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_OUT_OF_DATE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INCOMPATIBLE_DISPLAY_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VALIDATION_FAILED_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_SHADER_NV);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_IMAGE_USAGE_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PICTURE_LAYOUT_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_OPERATION_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_FORMAT_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_PROFILE_CODEC_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_VIDEO_STD_VERSION_NOT_SUPPORTED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_THREAD_IDLE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_THREAD_DONE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_OPERATION_DEFERRED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_OPERATION_NOT_DEFERRED_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_COMPRESSION_EXHAUSTED_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_INCOMPATIBLE_SHADER_BINARY_EXT);
+			ORION_VULKAN_RESULT_CASE(VK_PIPELINE_BINARY_MISSING_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_ERROR_NOT_ENOUGH_SPACE_KHR);
+			ORION_VULKAN_RESULT_CASE(VK_RESULT_MAX_ENUM);
+			default:
+				return StringView("<Unknown>");
+		}
+#undef ORION_VULKAN_RESULT_CASE
 	}
 }  // namespace Orion::Engine::Platform::Graphics::Vulkan
 
