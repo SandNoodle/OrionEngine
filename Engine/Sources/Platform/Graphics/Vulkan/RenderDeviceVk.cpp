@@ -3,8 +3,8 @@
 
 #include "Core/Log/Logger.h"
 #include "Core/Standard/Containers/Array.h"
+#include "Core/Standard/Containers/Optional.h"
 #include "Core/Standard/Containers/Span.h"
-#include "Core/Standard/Containers/Vector.h"
 #include "Core/Standard/Math/Limits.h"
 
 ORION_IGNORE_ALL_WARNINGS_BEGIN
@@ -39,6 +39,15 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		On,
 	};
 
+	struct VkQueueData
+	{
+		Vector<VkDeviceQueueCreateInfo> queue_create_infos{};
+		Vector<Float32> queue_priorities{};
+		UInt32 queue_graphics_index = k_invalid_queue_index;
+		UInt32 queue_compute_index  = k_invalid_queue_index;
+		UInt32 queue_transfer_index = k_invalid_queue_index;
+	};
+
 	/// @brief TODO
 	[[nodiscard]] static constexpr ReadonlySpan<VkPresentModeKHR> GetPreferredPresentModes(VSyncMode mode) noexcept
 	{
@@ -68,15 +77,6 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 
 		ORION_NOT_IMPLEMENTED("unhandled VSyncMode case");
 	}
-
-	struct VkQueueData
-	{
-		Vector<VkDeviceQueueCreateInfo> queue_create_infos{};
-		Vector<Float32> queue_priorities{};
-		UInt32 queue_graphics_index = k_invalid_queue_index;
-		UInt32 queue_compute_index  = k_invalid_queue_index;
-		UInt32 queue_transfer_index = k_invalid_queue_index;
-	};
 
 	/// @brief Returns the stringified name of the VkResult.
 	/// @param [IN, REQUIRED] result VkResult to be stringified.
@@ -438,9 +438,9 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		return surface;
 	}
 
-	[[nodiscard]] static constexpr VkSwapchainKHR CreateSwapchain(VkDevice logical_device,
-	                                                              VkPhysicalDevice physical_device,
-	                                                              VkSurfaceKHR surface) noexcept
+	[[nodiscard]] static constexpr Optional<SwapchainVk> CreateSwapchain(VkDevice logical_device,
+	                                                                     VkPhysicalDevice physical_device,
+	                                                                     VkSurfaceKHR surface) noexcept
 	{
 		ORION_ASSERT(physical_device != VK_NULL_HANDLE,
 		             "[Vulkan] Failed to acquire VkSurfaceCapabilitiesKHR, because VkPhysicalDevice was invalid "
@@ -461,7 +461,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 					"[Vulkan] Failed to acquire VkSurfaceCapabilitiesKHR, because call to "
 					"vkGetPhysicalDeviceSurfaceCapabilitiesKHR has failed ({}).",
 					VulkanResultName(surface_capabilities_result));
-				return VK_NULL_HANDLE;
+				return k_null_option;
 			}
 		}
 
@@ -485,7 +485,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 					"because call to vkGetPhysicalDeviceSurfaceFormatsKHR has failed (result={}, count={}).",
 					VulkanResultName(surface_formats_result),
 					surface_formats_count);
-				return VK_NULL_HANDLE;
+				return k_null_option;
 			}
 
 			Vector<VkSurfaceFormatKHR> surface_formats{};
@@ -499,7 +499,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 					"to vkGetPhysicalDeviceSurfaceFormatsKHR has failed (result={}, count={}).",
 					VulkanResultName(surface_formats_result),
 					surface_formats_count);
-				return VK_NULL_HANDLE;
+				return k_null_option;
 			}
 
 			for (USize index = 0UL; index < surface_formats.Size(); ++index) {
@@ -534,7 +534,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 					"because call to vkGetPhysicalDeviceSurfacePresentModesKHR has failed (result={}, count={}).",
 					VulkanResultName(present_mode_result),
 					present_modes_count);
-				return VK_NULL_HANDLE;
+				return k_null_option;
 			}
 
 			Vector<VkPresentModeKHR> present_modes{};
@@ -547,7 +547,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 					"because call to vkGetPhysicalDeviceSurfacePresentModesKHR has failed (result={}, count={}).",
 					VulkanResultName(present_mode_result),
 					present_modes_count);
-				return VK_NULL_HANDLE;
+				return k_null_option;
 			}
 
 			// TODO(SandNoodle): Make this configurable.
@@ -589,9 +589,12 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// -------------------------------------------------------------------------------- //
 		// Determine swapchain image count.
 		// -------------------------------------------------------------------------------- //
-		UInt32 image_count_min = surface_capabilities.minImageCount;
-		UInt32 image_count_max = surface_capabilities.maxImageCount;
-		UInt32 image_count     = Math::Clamp<UInt32>(2, image_count_min, image_count_max);
+		UInt32 image_count = 0UL;
+		{
+			UInt32 image_count_min = surface_capabilities.minImageCount;
+			UInt32 image_count_max = surface_capabilities.maxImageCount;
+			image_count            = Math::Clamp<UInt32>(2, image_count_min, image_count_max);
+		}
 
 		// -------------------------------------------------------------------------------- //
 		// Create the swapchain.
@@ -622,10 +625,79 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			ORION_LOG_ERROR(
 				"[Vulkan] Failed to create VkSwapchainKHR, because call to vkCreateSwapchainKHR has failed ({}).",
 				VulkanResultName(result));
-			return VK_NULL_HANDLE;
+			return k_null_option;
 		}
 
-		return swapchain;
+		// -------------------------------------------------------------------------------- //
+		// Acquire allocated VkImage(s) from VkSwapchainKHR & create VkImageViews to them.
+		// -------------------------------------------------------------------------------- //
+		Vector<VkImage> swapchain_images{};
+		Vector<VkImageView> swapchain_image_views{};
+		{
+			UInt32 swapchain_image_count = 0UL;
+			VkResult swapchain_image_result
+			    = vkGetSwapchainImagesKHR(logical_device, swapchain, &swapchain_image_count, nullptr);
+			if (!IsVulkanQueryCallSuccessful(swapchain_image_result, swapchain_image_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire the amount of VkImage(s) from the VkSwapchainKHR, "
+					"because call to vkGetSwapchainImagesKHR has failed (result={}, count={}).",
+					VulkanResultName(swapchain_image_result),
+					swapchain_image_count);
+				return k_null_option;
+			}
+
+			swapchain_images.AddZeroed(swapchain_image_count);
+			swapchain_image_result
+			    = vkGetSwapchainImagesKHR(logical_device, swapchain, &swapchain_image_count, swapchain_images.Data());
+			if (!IsVulkanQueryCallSuccessful(swapchain_image_result, swapchain_image_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire VkImage(s) from the VkSwapchainKHR, "
+					"because call to vkGetSwapchainImagesKHR has failed (result={}, count={}).",
+					VulkanResultName(swapchain_image_result),
+					swapchain_image_count);
+				return k_null_option;
+			}
+
+			swapchain_image_views.AddZeroed(swapchain_image_count);
+			for (USize index = 0UL; index < swapchain_image_count; ++index) {
+				VkComponentMapping component_mapping{};  // NOTE: No RGBA remapping.
+				VkImageSubresourceRange image_subresource_range{
+					.aspectMask     = VK_IMAGE_ASPECT_COLOR_BIT,
+					.baseMipLevel   = 0,
+					.levelCount     = 1,
+					.baseArrayLayer = 0,
+					.layerCount     = 1,
+				};
+				VkImageViewCreateInfo create_info{
+					.sType            = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+					.pNext            = nullptr,
+					.flags            = 0,
+					.image            = swapchain_images[index],
+					.viewType         = VK_IMAGE_VIEW_TYPE_2D,
+					.format           = surface_format.format,
+					.components       = component_mapping,
+					.subresourceRange = image_subresource_range,
+				};
+
+				VkResult swapchain_image_view_result
+				    = vkCreateImageView(logical_device, &create_info, nullptr, &swapchain_image_views[index]);
+				if (swapchain_image_view_result != VK_SUCCESS) [[unlikely]] {
+					ORION_LOG_ERROR(
+						"[Vulkan] Failed to create VkImageView(s) from the VkSwapchainKHR's VkImage, "
+						"because call to vkCreateImageView has failed (result={}, index={}).",
+						VulkanResultName(swapchain_image_result),
+						index);
+					return k_null_option;
+				}
+			}
+		}
+
+		return (SwapchainVk){
+			.swapchain             = swapchain,
+			.surface               = surface,
+			.swapchain_images      = swapchain_images,
+			.swapchain_image_views = swapchain_image_views,
+		};
 	}
 
 	// TODO(SandNoodle): Move this out of the RenderDevice.
@@ -677,10 +749,10 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// -------------------------------------------------------------------------------- //
 		VkQueueData queue_data  = SelectLogicalDeviceQueues(physical_device);
 		VkDevice logical_device = CreateLogicalDevice(physical_device, ReadonlySpan(queue_data.queue_create_infos));
-		VkQueue queue_graphics  = GetLogicalQueue(logical_device, queue_data.queue_graphics_index);
-		VkQueue queue_compute   = GetLogicalQueue(logical_device, queue_data.queue_compute_index);
-		VkQueue queue_transfer  = GetLogicalQueue(logical_device, queue_data.queue_transfer_index);
 		ORION_VULKAN_CHECK_INITIALIZED(logical_device);
+		VkQueue queue_graphics = GetLogicalQueue(logical_device, queue_data.queue_graphics_index);
+		VkQueue queue_compute  = GetLogicalQueue(logical_device, queue_data.queue_compute_index);
+		VkQueue queue_transfer = GetLogicalQueue(logical_device, queue_data.queue_transfer_index);
 
 		// -------------------------------------------------------------------------------- //
 		// Stage: Create Vulkan Memory Allocator (VMA)
@@ -698,9 +770,10 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		ORION_VULKAN_CHECK_INITIALIZED(surface);
 
 		// -------------------------------------------------------------------------------- //
-		// Stage: Create Swapchain (VkSwapchain)
+		// Stage: Create Swapchain (VkSwapchain).
 		// -------------------------------------------------------------------------------- //
-		VkSwapchainKHR swapchain = CreateSwapchain(logical_device, physical_device, surface);
+		Optional<SwapchainVk> swapchain_result = CreateSwapchain(logical_device, physical_device, surface);
+		ORION_VULKAN_CHECK_INITIALIZED_OPTIONAL(swapchain_result);
 
 		// -------------------------------------------------------------------------------- //
 		// Stage: Initialize members.
@@ -717,8 +790,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		_queue_compute_index  = queue_data.queue_compute_index;
 		_queue_transfer_index = queue_data.queue_transfer_index;
 
-		_surface   = surface;
-		_swapchain = swapchain;
+		_swapchain = Move(swapchain_result.Value());
 
 		return true;
 	}
@@ -729,10 +801,9 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 	{
 		vkDeviceWaitIdle(_logical_device);
 
-		// TODO(SandNoodle): Destroy + Allocation callbacks.
+		vmaDestroyAllocator(_vma_allocator);
 		vkDestroyDevice(_logical_device, nullptr);
 		vkDestroyInstance(_instance, nullptr);
-		vmaDestroyAllocator(_vma_allocator);
 		return true;
 	}
 

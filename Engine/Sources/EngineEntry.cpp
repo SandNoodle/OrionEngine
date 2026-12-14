@@ -236,7 +236,7 @@ namespace Orion::Engine
 			_application->OnRender(static_cast<Float32>(alpha));
 
 			// ---------------------------------------------------------------------------------------------------------
-			// Stage: Framer limiter.
+			// Stage: Framerate limiter.
 			// ---------------------------------------------------------------------------------------------------------
 			UInt32 frame_rate_target   = CVAR_Render_TargetFps.Value();
 			Bool8 has_frame_rate_limit = frame_rate_target > 0;

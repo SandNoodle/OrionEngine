@@ -4,6 +4,8 @@
 
 #include "OrionEngine.h"
 
+#include "Core/Standard/Containers/Vector.h"
+
 // NOTE: Theses includes are order-dependent - do NOT touch carelessly!
 // clang-format off
 #include "volk.h"
@@ -12,6 +14,16 @@
 
 namespace Orion::Engine::Platform::Graphics::Vulkan
 {
+	/// @brief Represents thin-abstraction over common Vulkan swapchain structures.
+	struct SwapchainVk
+	{
+		VkSwapchainKHR swapchain{ VK_NULL_HANDLE };
+		VkSurfaceKHR surface{ VK_NULL_HANDLE };
+		Vector<VkImage> swapchain_images{};
+		Vector<VkImageView> swapchain_image_views{};
+	};
+
+	/// @brief TODO
 	class RenderDeviceVk
 	{
 		private:
@@ -27,8 +39,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		UInt32 _queue_compute_index{ 0UL };
 		UInt32 _queue_transfer_index{ 0UL };
 
-		VkSurfaceKHR _surface{ VK_NULL_HANDLE };
-		VkSwapchainKHR _swapchain{ VK_NULL_HANDLE };
+		SwapchainVk _swapchain{};
 
 		public:
 		RenderDeviceVk() noexcept                      = default;
