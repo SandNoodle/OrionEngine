@@ -694,10 +694,26 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 
 		return (SwapchainVk){
 			.swapchain             = swapchain,
-			.surface               = surface,
 			.swapchain_images      = swapchain_images,
 			.swapchain_image_views = swapchain_image_views,
 		};
+	}
+
+	static constexpr void DestroySwapchain(SwapchainVk& swapchain, VkDevice logical_device) noexcept
+	{
+		ORION_ASSERT(logical_device != VK_NULL_HANDLE,
+		             "[Vulkan] Failed to destroy VkSwapchainKHR, because VkDevice was invalid (VK_NULL_HANDLE).");
+
+		for (VkImageView swapchain_image_view : swapchain.swapchain_image_views) {
+			vkDestroyImageView(logical_device, swapchain_image_view, nullptr);
+		}
+
+		// NOTE: Also destroys VkSwapchainKHR associated VkImage(s).
+		vkDestroySwapchainKHR(logical_device, swapchain.swapchain, nullptr);
+
+		swapchain.swapchain = VK_NULL_HANDLE;
+		swapchain.swapchain_images.Clear();
+		swapchain.swapchain_image_views.Clear();
 	}
 
 	// TODO(SandNoodle): Move this out of the RenderDevice.
@@ -790,6 +806,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		_queue_compute_index  = queue_data.queue_compute_index;
 		_queue_transfer_index = queue_data.queue_transfer_index;
 
+		_surface   = surface;
 		_swapchain = Move(swapchain_result.Value());
 
 		return true;
@@ -800,6 +817,9 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 	Bool8 RenderDeviceVk::Shutdown() noexcept
 	{
 		vkDeviceWaitIdle(_logical_device);
+
+		DestroySwapchain(_swapchain, _logical_device);
+		vkDestroySurfaceKHR(_instance, _surface, nullptr);
 
 		vmaDestroyAllocator(_vma_allocator);
 		vkDestroyDevice(_logical_device, nullptr);
