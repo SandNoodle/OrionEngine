@@ -1,11 +1,13 @@
 #if defined(ORION_GRAPHICS_VULKAN)
 #include "Platform/Graphics/Vulkan/RenderDeviceVk.h"
 
+#include "Core/Console/ConsoleSystem.h"
 #include "Core/Log/Logger.h"
 #include "Core/Standard/Containers/Array.h"
 #include "Core/Standard/Containers/Optional.h"
 #include "Core/Standard/Containers/Span.h"
 #include "Core/Standard/Math/Limits.h"
+#include "Platform/Platform.h"
 
 ORION_IGNORE_ALL_WARNINGS_BEGIN
 
@@ -15,13 +17,18 @@ ORION_IGNORE_ALL_WARNINGS_BEGIN
 #define VMA_IMPLEMENTATION
 #include "vk_mem_alloc.h"
 
-#define GLFW_INCLUDE_VULKAN
-#include "GLFW/glfw3.h"
-
 ORION_IGNORE_ALL_WARNINGS_END
 
 namespace Orion::Engine::Platform::Graphics::Vulkan
 {
+	// NOLINTNEXTLINE(readability-identifier-naming)
+	static Console::AutoConsoleVariable<Bool8> CVAR_Vulkan_EnableValidation(
+		"Engine.Render.Vulkan.EnableValidationLayers",
+		!k_orion_build_distribution,
+		"Enables/Disables Vulkan API validation layers.",
+		"Engine.Render.Vulkan.EnableValidationLayers <Bool8>",
+		Console::ConsoleVariableFlags::ReadWrite);
+
 	static constexpr UInt32 k_vulkan_api_version  = VK_API_VERSION_1_3;
 	static constexpr UInt32 k_invalid_queue_index = NumericLimits<UInt32>::Max();
 
@@ -48,7 +55,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		UInt32 queue_transfer_index = k_invalid_queue_index;
 	};
 
-	/// @brief TODO
+	/// @brief Returns preferred present modes (in order of descending priority) for a given \p mode.
 	[[nodiscard]] static constexpr ReadonlySpan<VkPresentModeKHR> GetPreferredPresentModes(VSyncMode mode) noexcept
 	{
 		if (mode == VSyncMode::Off) {
@@ -107,11 +114,6 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 
 	[[nodiscard]] static constexpr VkInstance CreateVulkanInstance() noexcept
 	{
-		if (!glfwInit()) {
-			ORION_LOG_ERROR("[Vulkan] Failed to create VkInstance, because GLFW failed to initialize.");
-			return VK_NULL_HANDLE;
-		}
-
 		if (volkInitialize() != VK_SUCCESS) {
 			ORION_LOG_ERROR("[Vulkan] Failed to create VkInstance, because Volk failed to initialize.");
 			return VK_NULL_HANDLE;
@@ -129,20 +131,129 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			.apiVersion = k_vulkan_api_version,
 		};
 
-		UInt32 required_extension_count = 0;
-		CString* required_extensions    = glfwGetRequiredInstanceExtensions(&required_extension_count);
+		// Query the available VkInstance extensions, and check if all (requested) extensions are supported.
+		Vector<CString> required_extensions = Internal::Vulkan::RequiredInstanceExtensionsForPlatform();
+		{
+			// NOTE: Platform at the very least should return presentation extension!
+			if (required_extensions.Size() == 0) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to create VkInstance, "
+					"because invalid amount of required extensions were returned for platform (count={}).",
+					required_extensions.Size());
+				return VK_NULL_HANDLE;
+			}
 
-		static constexpr Array k_validation_layer_names = { "VK_LAYER_KHRONOS_validation" };
+			UInt32 available_extensions_count = 0UL;
+			VkResult available_extensions_result
+			    = vkEnumerateInstanceExtensionProperties(nullptr, &available_extensions_count, nullptr);
+			if (!IsVulkanQueryCallSuccessful(available_extensions_result, available_extensions_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire the amount of VkExtensionProperties supported by the VkInstance, "
+					"because call to vkEnumerateInstanceExtensionProperties has failed (result={}, count={}).",
+					VulkanResultName(available_extensions_result),
+					available_extensions_count);
+				return VK_NULL_HANDLE;
+			}
+
+			Vector<VkExtensionProperties> available_extensions{};
+			available_extensions.AddZeroed(available_extensions_count);
+			available_extensions_result = vkEnumerateInstanceExtensionProperties(
+				nullptr, &available_extensions_count, available_extensions.Data());
+			if (!IsVulkanQueryCallSuccessful(available_extensions_result, available_extensions_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire the VkExtensionProperties supported by the VkInstance, "
+					"because call to vkEnumerateInstanceExtensionProperties has failed (result={}, count={}).",
+					VulkanResultName(available_extensions_result),
+					available_extensions_count);
+				return VK_NULL_HANDLE;
+			}
+
+			for (USize required_index = 0UL; required_index < required_extensions.Size(); ++required_index) {
+				StringView required_extension = StringView(required_extensions[required_index]);
+				Bool8 is_extension_supported  = false;
+				for (USize available_index = 0UL; available_index < available_extensions.Size(); ++available_index) {
+					StringView available_extension = StringView(available_extensions[available_index].extensionName);
+					if (required_extension == available_extension) {
+						is_extension_supported = true;
+						ORION_LOG_INFO("[Vulkan] Required VkInstance's extension found: '{}'", required_extension);
+						break;
+					}
+				}
+
+				if (!is_extension_supported) {
+					ORION_LOG_ERROR(
+						"[Vulkan] Failed to create VkInstance, because requested extension '{}' is not supported.",
+						required_extension);
+					return VK_NULL_HANDLE;
+				}
+			}
+		}
+
+		// Check if all (requested) validation layers are supported.
+		Vector<CString> requested_validation_layers{};
+		Bool8 use_vulkan_validation_layers = CVAR_Vulkan_EnableValidation.Value();
+		if (use_vulkan_validation_layers) {
+			requested_validation_layers.Add("VK_LAYER_KHRONOS_validation");
+
+			UInt32 available_validation_layers_count = 0UL;
+			VkResult available_validation_layers_result
+			    = vkEnumerateInstanceLayerProperties(&available_validation_layers_count, nullptr);
+			if (!IsVulkanQueryCallSuccessful(available_validation_layers_result, available_validation_layers_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire the amount of VkLayerProperties supported by the VkInstance, "
+					"because call to vkEnumerateInstanceLayerProperties has failed (result={}, count={}).",
+					VulkanResultName(available_validation_layers_result),
+					available_validation_layers_count);
+				return VK_NULL_HANDLE;
+			}
+
+			Vector<VkLayerProperties> available_validation_layers{};
+			available_validation_layers.AddZeroed(available_validation_layers_count);
+			available_validation_layers_result = vkEnumerateInstanceLayerProperties(&available_validation_layers_count,
+			                                                                        available_validation_layers.Data());
+			if (!IsVulkanQueryCallSuccessful(available_validation_layers_result, available_validation_layers_count)) {
+				ORION_LOG_ERROR(
+					"[Vulkan] Failed to acquire the VkLayerProperties supported by the VkInstance, "
+					"because call to vkEnumerateInstanceLayerProperties has failed (result={}, count={}).",
+					VulkanResultName(available_validation_layers_result),
+					available_validation_layers_count);
+				return VK_NULL_HANDLE;
+			}
+
+			for (USize requested_index = 0UL; requested_index < requested_validation_layers.Size(); ++requested_index) {
+				StringView requested_validation_layer = StringView(requested_validation_layers[requested_index]);
+				Bool8 is_validation_layer_supported   = false;
+				for (USize available_index = 0UL; available_index < available_validation_layers.Size();
+				     ++available_index) {
+					StringView available_validation_layer
+					    = StringView(available_validation_layers[available_index].layerName);
+					if (requested_validation_layer == available_validation_layer) {
+						is_validation_layer_supported = true;
+						ORION_LOG_INFO("[Vulkan] Requested VkInstance's validation layer found: '{}'",
+						               requested_validation_layer);
+						break;
+					}
+				}
+
+				if (!is_validation_layer_supported) {
+					ORION_LOG_WARN(
+						"[Vulkan] Failed to enable '{}' validation layer for VkInstance, "
+						" because it is not supported.",
+						requested_validation_layer);
+					requested_validation_layers.Remove(requested_index);
+				}
+			}
+		}
 
 		VkInstanceCreateInfo instance_create_info{
 			.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
 			.pNext                   = nullptr,
 			.flags                   = 0,
 			.pApplicationInfo        = &application_info,
-			.enabledLayerCount       = k_validation_layer_names.Size(),
-			.ppEnabledLayerNames     = k_validation_layer_names.Data(),
-			.enabledExtensionCount   = required_extension_count,
-			.ppEnabledExtensionNames = required_extensions,
+			.enabledLayerCount       = static_cast<UInt32>(requested_validation_layers.Size()),
+			.ppEnabledLayerNames     = requested_validation_layers.Data(),
+			.enabledExtensionCount   = static_cast<UInt32>(required_extensions.Size()),
+			.ppEnabledExtensionNames = required_extensions.Data(),
 		};
 		VkInstance instance = VK_NULL_HANDLE;
 		if (VkResult result = vkCreateInstance(&instance_create_info, nullptr, &instance); result != VK_SUCCESS) {
@@ -151,6 +262,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			return VK_NULL_HANDLE;
 		}
 		volkLoadInstance(instance);
+
 		return instance;
 	}
 
@@ -164,7 +276,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		VkResult result               = vkEnumeratePhysicalDevices(instance, &physical_devices_count, nullptr);
 		if (!IsVulkanQueryCallSuccessful(result, physical_devices_count)) {
 			ORION_LOG_ERROR(
-				"[Vulkan] Failed to acquire the count of VkPhysicalDevices(s) supported by the platform, because call "
+				"[Vulkan] Failed to acquire the amount of VkPhysicalDevices(s) supported by the platform, because call "
 				"to vkEnumeratePhysicalDevices has failed (result={}, count={}).",
 				VulkanResultName(result),
 				physical_devices_count);
@@ -420,24 +532,6 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		return queue;
 	}
 
-	[[nodiscard]] static constexpr VkSurfaceKHR CreateSurface(VkInstance instance, GLFWwindow* window_handle) noexcept
-	{
-		ORION_ASSERT(instance != VK_NULL_HANDLE,
-		             "[Vulkan] Failed to create VkSurfaceKHR, because VkDevice was invalid (VK_NULL_HANDLE).");
-		ORION_ASSERT(window_handle != VK_NULL_HANDLE,
-		             "[Vulkan] Failed to create VkSurfaceKHR, because GLFWwindow was invalid (nullptr).");
-
-		VkSurfaceKHR surface = VK_NULL_HANDLE;
-		if (VkResult result = glfwCreateWindowSurface(instance, window_handle, nullptr, &surface);
-		    result != VK_SUCCESS) {
-			ORION_LOG_ERROR(
-				"[Vulkan] Failed to create VkSurfaceKHR, because call to glfwCreateWindowSurface has failed ({}).",
-				VulkanResultName(result));
-			return VK_NULL_HANDLE;
-		}
-		return surface;
-	}
-
 	[[nodiscard]] static constexpr Optional<SwapchainVk> CreateSwapchain(VkDevice logical_device,
 	                                                                     VkPhysicalDevice physical_device,
 	                                                                     VkSurfaceKHR surface) noexcept
@@ -481,7 +575,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			if (!IsVulkanQueryCallSuccessful<VulkanQueryCheckType::CheckWithoutCount>(surface_formats_result,
 			                                                                          surface_formats_count)) {
 				ORION_LOG_ERROR(
-					"[Vulkan] Failed to acquire the count of VkSurfaceFormatKHR(s) supported by the VkPhysicalDevice, "
+					"[Vulkan] Failed to acquire the amount of VkSurfaceFormatKHR(s) supported by the VkPhysicalDevice, "
 					"because call to vkGetPhysicalDeviceSurfaceFormatsKHR has failed (result={}, count={}).",
 					VulkanResultName(surface_formats_result),
 					surface_formats_count);
@@ -716,26 +810,6 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		swapchain.swapchain_image_views.Clear();
 	}
 
-	// TODO(SandNoodle): Move this out of the RenderDevice.
-	// TODO(SandNoodle): Drop the GLFW dependency?
-	[[nodiscard]] static constexpr GLFWwindow* CreateWindow() noexcept
-	{
-		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-
-		glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
-		glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-		glfwWindowHint(GLFW_CENTER_CURSOR, GLFW_TRUE);
-		glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
-
-		// TODO(SandNoodle): Make these configurable.
-		GLFWwindow* window = glfwCreateWindow(1280, 720, ORION_ENGINE_NAME, nullptr, nullptr);
-		if (!window) [[unlikely]] {
-			ORION_LOG_ERROR("[Vulkan] Failed to create GLFWWindow, because call to glfwCreateWindow has failed.");
-			return nullptr;
-		}
-		return window;
-	}
-
 #define ORION_VULKAN_CHECK_INITIALIZED(Handle)     \
 	if ((Handle) == VK_NULL_HANDLE) [[unlikely]] { \
 		return false;                              \
@@ -748,6 +822,23 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 
 	Bool8 RenderDeviceVk::Initialize() noexcept
 	{
+		// -------------------------------------------------------------------------------- //
+		// Stage: Create Window.
+		// -------------------------------------------------------------------------------- //
+		// TODO(SandNoodle): Get the config as a parameter OR pass the window (and take ownership).
+		PlatformWindowConfig window_config{
+			.title         = String(ORION_ENGINE_NAME),
+			.width         = 1920,
+			.height        = 1080,
+			.position_x    = 0,
+			.position_y    = 0,
+			.is_visible    = true,
+			.is_resizable  = true,
+			.is_fullscreen = false,
+		};
+		PlatformWindowHandle window = WindowCreate(Move(window_config));
+		ORION_VULKAN_CHECK_INITIALIZED(window);
+
 		// -------------------------------------------------------------------------------- //
 		// Stage: Create Vulkan instance (VkInstance).
 		// -------------------------------------------------------------------------------- //
@@ -776,13 +867,12 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		VmaAllocator vma_allocator = CreateVmaAllocator(instance, physical_device, logical_device);
 		ORION_VULKAN_CHECK_INITIALIZED(vma_allocator);
 
-		GLFWwindow* window_handle = CreateWindow();
-		ORION_VULKAN_CHECK_INITIALIZED(window_handle);
-
 		// -------------------------------------------------------------------------------- //
 		// Stage: Create surface (VkSurfaceKHR)
 		// -------------------------------------------------------------------------------- //
-		VkSurfaceKHR surface = CreateSurface(instance, window_handle);
+		Internal::Vulkan::VulkanSurfaceHandle surface_handle
+		    = Internal::Vulkan::CreateWindowSurface(instance, WindowNativeHandle(window));
+		VkSurfaceKHR surface = static_cast<VkSurfaceKHR>(surface_handle);
 		ORION_VULKAN_CHECK_INITIALIZED(surface);
 
 		// -------------------------------------------------------------------------------- //

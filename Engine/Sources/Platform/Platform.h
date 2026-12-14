@@ -60,6 +60,26 @@ namespace Orion::Engine::Platform
 	/// @brief Represents a handle to a platform's mutex primitive.
 	ORION_DEFINE_OPAQUE_HANDLE(PlatformMutex)
 
+	/// @brief Structure describing creation options of Platform's native window.
+	struct PlatformWindowConfig
+	{
+		String title{ ORION_ENGINE_NAME };
+		UInt16 width{ 1280 };
+		UInt16 height{ 720 };
+		Int32 position_x{ 0 };
+		Int32 position_y{ 0 };
+		Bool8 is_visible{ true };
+		Bool8 is_resizable{ true };
+		Bool8 is_fullscreen{ false };
+	};
+
+	/// @brief Represents a handle to Platform's native window.
+	ORION_DEFINE_OPAQUE_HANDLE(PlatformWindow);
+
+	/// @brief Represents a native handle to a Platform's window.
+	/// @warning It is assumed, that the caller knows its underlying type.
+	ORION_DEFINE_UNTYPED_HANDLE(PlatformWindowNativeHandle);
+
 	/// @brief Initializes the underlying Platform and prepares it for further use.
 	/// @warning Calling Engine::Platform methods without initializing it first is potentially crashing undefined
 	/// behavior.
@@ -177,4 +197,38 @@ namespace Orion::Engine::Platform
 	/// @param[IN, REQUIRED] mutex Mutex to be locked.
 	/// @return Returns true if the operation succeeded, false otherwise.
 	[[nodiscard]] Bool8 MutexUnlock(PlatformMutexHandle mutex) noexcept;
+
+	/// @brief Queries the underlying platform and attempts to create a native window.
+	/// @param[IN, REQUIRED] config Configuration options for the window.
+	[[nodiscard]] PlatformWindowHandle WindowCreate(PlatformWindowConfig config) noexcept;
+
+	/// @brief Queries the underlying platform and attempts to destroy provided native window.
+	/// @param[IN, REQUIRED] window Window to destroy.
+	void WindowDestroy(PlatformWindowHandle window) noexcept;
+
+	/// @brief Queries the underlying platform and attempts to return a Platform's native handle to the \p window.
+	/// @param[IN, REQUIRED] window Window of which the native handle will be returned.
+	/// @returns Returns pointer to a valid handle if successful, nullptr otherwise.
+	[[nodiscard]] PlatformWindowNativeHandle WindowNativeHandle(PlatformWindowHandle window) noexcept;
+
+#if defined(ORION_GRAPHICS_VULKAN)
+	namespace Internal::Vulkan
+	{
+		/// @brief Untyped handle to VkInstance (must be cast to VkInstance).
+		ORION_DEFINE_UNTYPED_HANDLE(VulkanInstanceHandle)
+
+		/// @brief Untyped handle to VkSurfaceKHR (must be cast to VkSurfaceKHR).
+		ORION_DEFINE_UNTYPED_HANDLE(VulkanSurfaceHandle)
+
+		/// @brief Queries the platform for the extensions needed to create a VkInstance.
+		[[nodiscard]] Vector<CString> RequiredInstanceExtensionsForPlatform() noexcept;
+
+		/// @brief Queries the platform and attempts to create a (drawing) surface for a given window.
+		/// @param[IN, REQUIRED] instance_handle VkInstance to associate with the surface.
+		/// @param[IN, REQUIRED] native_handle Native handle to Platform's window.
+		/// @returns Returns valid handle to a surface if successful, nullptr otherwise.
+		[[nodiscard]] VulkanSurfaceHandle CreateWindowSurface(VulkanInstanceHandle instance_handle,
+		                                                      PlatformWindowNativeHandle native_handle) noexcept;
+	}  // namespace Internal::Vulkan
+#endif
 }  // namespace Orion::Engine::Platform
