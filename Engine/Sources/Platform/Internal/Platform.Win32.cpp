@@ -76,38 +76,39 @@ namespace Orion::Engine::Platform
 		if (platform_state.is_initialized) {
 			return false;
 		}
-		platform_state.is_initialized = true;
 
+		// Query system capabilities.
 		{
-			// System capabilities.
 			SYSTEM_INFO system_info;
 			GetSystemInfo(&system_info);
 
-			// Performance counter (Clock).
-			LARGE_INTEGER clock_frequency;
-			QueryPerformanceFrequency(&clock_frequency);
+			LARGE_INTEGER performance_clock_frequency;
+			QueryPerformanceFrequency(&performance_clock_frequency);
 
 			PlatformInfo& platform_info            = platform_state.platform_info;
 			platform_info.system_name              = StringView("Windows");
 			platform_info.page_size_in_bytes       = static_cast<UInt64>(system_info.dwPageSize);
 			platform_info.large_page_size_in_bytes = static_cast<UInt64>(GetLargePageMinimum());
-			platform_info.clock_frequency          = static_cast<UInt64>(clock_frequency.QuadPart);
+			platform_info.clock_frequency          = static_cast<UInt64>(performance_clock_frequency.QuadPart);
 			platform_info.logical_processor_count  = static_cast<UInt32>(system_info.dwNumberOfProcessors);
 		}
 
-		// Query the performance counter, so we can normalize the TimeCurrent time later on.
+		// Query the performance counter, so we can normalize TimeCurrent(...) relative to the engine's start.
 		QueryPerformanceCounter(&platform_state.clock_start_time);
 
-		// Query the min/max resolution for multimedia timers (but try to target 1ms if possible), so we can better
-		// control Sleep.
+		// TODO(SandNoodle): Use the newer waitable timers.
+		// Query resolution range of the multimedia timers, so we can better control Sleep.
 		{
 			TIMECAPS tc;
 			if (timeGetDevCaps(&tc, sizeof(TIMECAPS)) != TIMERR_NOERROR) {
 				return false;
 			}
+
+			// NOTE: If possible try to force the 1ms timer resolution (lowest it can go for the API).
 			platform_state.timer_period_resolution = Math::Clamp<UINT>(1, tc.wPeriodMin, tc.wPeriodMax);
 		}
 
+		platform_state.is_initialized = true;
 		return true;
 	}
 
@@ -153,6 +154,7 @@ namespace Orion::Engine::Platform
 		ORION_NOT_IMPLEMENTED("unhandled PlatformFileAccessFlags case");
 		return 0;
 	}
+
 	[[nodiscard]] static constexpr DWORD ToNativeAttributes(PlatformFileAccessFlags flags) noexcept
 	{
 		DWORD attributes     = FILE_ATTRIBUTE_NORMAL;
