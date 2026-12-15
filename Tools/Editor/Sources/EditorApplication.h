@@ -1,5 +1,7 @@
 #pragma once
 
+#include "OrionEngine.h"
+
 #include "EngineEntry.h"
 
 namespace Orion::Editor

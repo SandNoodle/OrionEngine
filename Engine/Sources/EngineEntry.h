@@ -3,6 +3,7 @@
 #include "OrionEngine.h"
 
 #include "Application.h"
+#include "Core/Console/ConsoleSystem.h"
 #include "Core/Log/Logger.h"
 #include "Core/Standard/Memory/Allocators/ArenaAllocator.h"
 #include "Core/Task/TaskSystem.h"
@@ -11,6 +12,9 @@
 
 namespace Orion::Engine
 {
+	// NOLINTNEXTLINE(readability-identifier-naming)
+	extern Console::AutoConsoleCommand CMD_Engine_Exit;
+
 	class OrionEngine;
 
 	// NOLINTNEXTLINE(readability-identifier-naming)
@@ -41,6 +45,8 @@ namespace Orion::Engine
 
 		private:
 		Memory::ArenaAllocator* _persistent_allocator{ nullptr };
+
+		Bool8 _is_running{ true };
 
 		IApplication* _application{ nullptr };
 
@@ -74,5 +80,8 @@ namespace Orion::Engine
 
 		/// @brief Runs the core Engine's internal loop.
 		void Run() noexcept;
+
+		/// @brief Requests the Engine to stop running its internal loop, and execute a graceful shutdown.
+		void RequestExit() noexcept;
 	};
 }  // namespace Orion::Engine

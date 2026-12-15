@@ -6,6 +6,20 @@
 
 namespace Orion::Engine
 {
+	// NOLINTNEXTLINE(readability-identifier-naming)
+	Console::AutoConsoleCommand CMD_Engine_Exit(
+		"Engine.Exit",
+		[]([[maybe_unused]] ReadonlySpan<StringView> arguments) -> Console::ConsoleCommandResult {
+			// NOTE: Ignore the amount of arguments in this command, because user wishes to exit, and there's no reason
+			// to prevent them from doing so (in case of attaching some params accidentally).
+			ORION_ASSERT_DEBUG_SLOW(OEngine);
+			OEngine->RequestExit();
+			return Console::ConsoleCommandResult::Success;
+		},
+		"Requests the Engine to exit gracefully.",
+		"Engine.Exit",
+		Console::ConsoleCommandFlags::ReadCall);
+
 	// TODO(SandNoodle): Move this out.
 	// NOLINTNEXTLINE(readability-identifier-naming)
 	static Console::AutoConsoleVariable<UInt32> CVAR_Render_TargetFps(
@@ -15,16 +29,16 @@ namespace Orion::Engine
 		"Engine.Render.TargetFps <UInt32>",
 		Console::ConsoleVariableFlags::ReadWrite);
 
-	struct CommandLineArguments
-	{
-		String config_file;
-	};
-
 	// NOLINTNEXTLINE(readability-identifier-naming)
 	static Memory::ArenaAllocator OEngine_PersistentAllocator{};
 
 	// NOLINTNEXTLINE(readability-identifier-naming)
 	OrionEngine* OEngine = nullptr;
+
+	struct CommandLineArguments
+	{
+		String config_file;
+	};
 
 	void Initialize(int argc, char** argv) noexcept
 	{
@@ -95,6 +109,8 @@ namespace Orion::Engine
 
 	void OrionEngine::Initialize(int argc, char** argv) noexcept
 	{
+		_is_running = true;
+
 		// -------------------------------------------------------------------------------- //
 		// Pre-Initialization: Platform & Memory systems.
 		// -------------------------------------------------------------------------------- //
@@ -152,6 +168,8 @@ namespace Orion::Engine
 
 	void OrionEngine::Shutdown() noexcept
 	{
+		_is_running = false;
+
 		// -------------------------------------------------------------------------------- //
 		// Shutdown: Application.
 		// -------------------------------------------------------------------------------- //
@@ -201,7 +219,7 @@ namespace Orion::Engine
 		Float64 fixed_update_interval = 1.0 / 60.0;
 		Float64 time_clock_frequency  = static_cast<Float64>(Platform::GetPlatformInfo().clock_frequency);
 		UInt64 time_previous          = Platform::TimeCurrent();
-		while (_application->IsRunning()) {
+		while (_is_running && _application->IsRunning()) {
 			// ---------------------------------------------------------------------------------------------------------
 			// Stage: Calculate current frame time.
 			// ---------------------------------------------------------------------------------------------------------
@@ -252,5 +270,10 @@ namespace Orion::Engine
 				}
 			}
 		}
+	}
+
+	void OrionEngine::RequestExit() noexcept
+	{
+		_is_running = false;
 	}
 }  // namespace Orion::Engine

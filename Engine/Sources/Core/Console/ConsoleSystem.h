@@ -4,7 +4,9 @@
 
 #include "Core/Assert.h"
 #include "Core/Log/Logger.h"
+#include "Core/Standard/Containers/Function.h"
 #include "Core/Standard/Containers/HashMap.h"
+#include "Core/Standard/Containers/Span.h"
 #include "Core/Standard/Containers/String.h"
 #include "Core/Standard/Containers/StringView.h"
 #include "Core/Standard/EnumFlag.h"
@@ -56,6 +58,47 @@ namespace Orion::Engine::Console
 	};
 	ORION_ENUM_FLAG(ConsoleVariableFlags)
 
+	/// @brief Represents properties of a given ConsoleCommand.
+	/// Any and all modifications via code are still possible no matter the flags set.
+	enum class ConsoleCommandFlags : UInt8
+	{
+		/// ConsoleCommand that cannot be accessed by users, i.e. has no flags set.
+		None = 0x0,
+
+		/// ConsoleCommand can be only accessed in non-distribution builds of the engine.
+		Debug = 0x1,
+
+		/// ConsoleCommand can be only read by from console, but not written.
+		Read = 0x2,
+
+		/// ConsoleCommand can be only called from console, but not read.
+		Call = 0x4,
+
+		/// ConsoleCommand can be called by a server, not a client.
+		Server = 0x8,
+
+		// -- Combined flags.
+		/// ConsoleCommand can be both read AND called from console.
+		ReadCall = Read | Call,
+
+		/// ConsoleCommand that can be only used (read and called) in non-distribution builds of the engine.
+		DebugVariable = Debug | Read | Call,
+	};
+	ORION_ENUM_FLAG(ConsoleCommandFlags)
+
+	/// @brief Enumeration describing result status of executing ConsoleCommand's function.
+	enum class ConsoleCommandResult : UInt8
+	{
+		/// @brief ConsoleCommand has finished its execution successfully.
+		Success,
+
+		/// @brief ConsoleCommand cannot be executed, because the amount of arguments doesn't match.
+		InvalidArgumentsCount,
+
+		/// @brief ConsoleCommand cannot be executed, because argument's type doesn't match.
+		InvalidArgumentType,
+	};
+
 	/// @brief Base class for all the different kind of objects handled by the ConsoleSystem, such as ConsoleVariable(s)
 	/// or ConsoleCommand(s).
 	class IConsoleObject
@@ -92,9 +135,9 @@ namespace Orion::Engine::Console
 		using ConstReferenceType = const ValueType&;
 
 		private:
-		ValueType _default_value;
-		ValueType _current_value;
-		ConsoleVariableFlags _flags;
+		ValueType _default_value{};
+		ValueType _current_value{};
+		ConsoleVariableFlags _flags{ ConsoleVariableFlags::None };
 
 		public:
 		ORION_FORCE_INLINE constexpr ConsoleVariable(StringView name,
@@ -117,6 +160,35 @@ namespace Orion::Engine::Console
 		ORION_FORCE_INLINE ConsoleVariableFlags Flags() const noexcept;
 	};
 
+	/// @brief Represents a function to be called when executing the ConsoleCommand.
+	using ConsoleCommandFn = Function<ConsoleCommandResult(ReadonlySpan<StringView>)>;
+
+	/// @brief Represents a console command accessible and/or callable from the console by a user.
+	class ConsoleCommand : public IConsoleObject
+	{
+		public:
+		using BaseType = IConsoleObject;
+		using ThisType = ConsoleCommand;
+
+		private:
+		ConsoleCommandFn _function{ nullptr };
+		ConsoleCommandFlags _flags{ ConsoleCommandFlags::None };
+
+		public:
+		ORION_FORCE_INLINE constexpr ConsoleCommand(StringView name,
+		                                            ConsoleCommandFn function,
+		                                            StringView description,
+		                                            StringView usage,
+		                                            ConsoleCommandFlags flags) noexcept;
+
+		/// @brief Executes this ConsoleCommand with a given set of \p arguments.
+		/// @param[IN, REQUIRED] arguments Arguments to be passed into the function.
+		ORION_FORCE_INLINE ConsoleCommandResult Execute(ReadonlySpan<StringView> arguments) noexcept;
+
+		/// @brief Returns flags associated with this ConsoleCommand.
+		ORION_FORCE_INLINE ConsoleCommandFlags Flags() const noexcept;
+	};
+
 	/// @brief ConsoleSystem is a system responsible for managing ConsoleVariables and ConsoleCommands.
 	class ConsoleSystem final
 	{
@@ -137,7 +209,7 @@ namespace Orion::Engine::Console
 		/// @param[IN, REQUIRED] default_value Initial/default value of this ConsoleVariable.
 		/// @param[IN, REQUIRED] description Useful description explaining the purpose of a ConsoleVariable.
 		/// @param[IN, REQUIRED] usage Helper description describing the intended use.
-		/// @param[IN, REQUIRED] flags Usage flags associated with this ConsoleVariable.
+		/// @param[IN, OPTIONAL] flags Usage flags associated with this ConsoleVariable.
 		template <ConsoleVariableTypeKind T>
 		constexpr ConsoleVariable<T>* RegisterConsoleVariable(StringView name,
 		                                                      T default_value,
@@ -145,6 +217,19 @@ namespace Orion::Engine::Console
 		                                                      StringView usage,
 		                                                      ConsoleVariableFlags flags
 		                                                      = ConsoleVariableFlags::None) noexcept;
+
+		/// @brief Registers new ConsoleCommand.
+		/// @param[IN, REQUIRED] name Name of the ConsoleCommand to be referred by (MUST BE UNIQUE).
+		/// @param[IN, REQUIRED] function Function to execute when calling this ConsoleCommand.
+		/// @param[IN, REQUIRED] description Useful description explaining the purpose of a ConsoleCommand.
+		/// @param[IN, REQUIRED] usage Helper description describing the intended use.
+		/// @param[IN, OPTIONAL] flags Usage flags associated with this ConsoleCommand.
+		constexpr ConsoleCommand* RegisterConsoleCommand(StringView name,
+		                                                 ConsoleCommandFn function,
+		                                                 StringView description,
+		                                                 StringView usage,
+		                                                 ConsoleCommandFlags flags
+		                                                 = ConsoleCommandFlags::None) noexcept;
 
 		private:
 		ConsoleSystem() noexcept = default;
@@ -186,6 +271,32 @@ namespace Orion::Engine::Console
 
 		/// @brief Returns flags associated with this AutoConsoleVariable.
 		ORION_FORCE_INLINE ConsoleVariableFlags Flags() const noexcept;
+	};
+
+	/// @brief Represents a console command accessible and/or callable from the console by a user, and which
+	/// automatically registers itself into the ConsoleSystem upon creation.
+	class AutoConsoleCommand final
+	{
+		public:
+		using ThisType    = AutoConsoleCommand;
+		using StorageType = ConsoleCommand;
+
+		private:
+		StorageType* _console_command{ nullptr };
+
+		public:
+		ORION_FORCE_INLINE constexpr AutoConsoleCommand(CString name,
+		                                                ConsoleCommandFn function,
+		                                                CString description,
+		                                                CString usage,
+		                                                ConsoleCommandFlags flags) noexcept;
+
+		/// @brief Executes this AutoConsoleCommand with a given set of \p arguments.
+		/// @param[IN, REQUIRED] arguments Arguments to be passed into the function.
+		ORION_FORCE_INLINE ConsoleCommandResult Execute(ReadonlySpan<StringView> arguments) noexcept;
+
+		/// @brief Returns flags associated with this AutoConsoleCommand.
+		ORION_FORCE_INLINE ConsoleCommandFlags Flags() const noexcept;
 	};
 
 	// -- Implementation.
@@ -248,6 +359,26 @@ namespace Orion::Engine::Console
 		return _flags;
 	}
 
+	ORION_FORCE_INLINE constexpr ConsoleCommand::ConsoleCommand(StringView name,
+	                                                            ConsoleCommandFn function,
+	                                                            StringView description,
+	                                                            StringView usage,
+	                                                            ConsoleCommandFlags flags) noexcept
+		: BaseType(name, description, usage), _function(Move(function)), _flags(flags)
+	{
+	}
+
+	ORION_FORCE_INLINE auto ConsoleCommand::Execute(ReadonlySpan<StringView> arguments) noexcept -> ConsoleCommandResult
+	{
+		ORION_ASSERT_DEBUG_SLOW(_function.IsValid());
+		return _function(arguments);
+	}
+
+	ORION_FORCE_INLINE auto ConsoleCommand::Flags() const noexcept -> ConsoleCommandFlags
+	{
+		return _flags;
+	}
+
 	constexpr auto ConsoleSystem::Get() noexcept -> ThisType&
 	{
 		static ConsoleSystem console_system;
@@ -269,7 +400,9 @@ namespace Orion::Engine::Console
 		                   "Cannot create ConsoleVariable, because usage was not provided (size == 0).");
 
 		if (_console_objects_mapping.Contains(name)) {
-			ORION_LOG_WARN("Cannot create ConsoleVariable, because it already exists (name == '{}').", name);
+			ORION_LOG_WARN(
+				"Cannot create ConsoleVariable, because ConsoleObject with this name already exists (name == '{}').",
+				name);
 			return nullptr;
 		}
 
@@ -282,6 +415,36 @@ namespace Orion::Engine::Console
 
 		_console_objects_mapping.Insert(name, variable);
 		return variable;
+	}
+
+	constexpr auto ConsoleSystem::RegisterConsoleCommand(StringView name,
+	                                                     ConsoleCommandFn function,
+	                                                     StringView description,
+	                                                     StringView usage,
+	                                                     ConsoleCommandFlags flags) noexcept -> ConsoleCommand*
+	{
+		ORION_ASSERT_DEBUG(!name.IsEmpty(), "Cannot create ConsoleCommand, because name was not provided (size == 0).");
+		ORION_ASSERT_DEBUG(!description.IsEmpty(),
+		                   "Cannot create ConsoleCommand, because description was not provided (size == 0).");
+		ORION_ASSERT_DEBUG(!usage.IsEmpty(),
+		                   "Cannot create ConsoleCommand, because usage was not provided (size == 0).");
+
+		if (_console_objects_mapping.Contains(name)) {
+			ORION_LOG_WARN(
+				"Cannot create ConsoleCommand, because ConsoleObject with this name already exists (name == '{}').",
+				name);
+			return nullptr;
+		}
+
+		ConsoleCommand* command = Memory::AllocateConstruct<ConsoleCommand>(
+			_console_objects_allocator, name, Move(function), description, usage, flags);
+		if (!command) {
+			ORION_LOG_WARN("Cannot create ConsoleCommand, because its allocation failed (nullptr).");
+			return nullptr;
+		}
+
+		_console_objects_mapping.Insert(name, command);
+		return command;
 	}
 
 	template <ConsoleVariableTypeKind T>
@@ -325,4 +488,31 @@ namespace Orion::Engine::Console
 		ORION_ASSERT_DEBUG_SLOW(_console_variable);
 		return _console_variable->Flags();
 	}
+
+	ORION_FORCE_INLINE constexpr AutoConsoleCommand::AutoConsoleCommand(CString name,
+	                                                                    ConsoleCommandFn function,
+	                                                                    CString description,
+	                                                                    CString usage,
+	                                                                    ConsoleCommandFlags flags) noexcept
+		: _console_command(ConsoleSystem::Get().RegisterConsoleCommand(StringView(name),
+		                                                               Move(function),
+		                                                               StringView(description),
+		                                                               StringView(usage),
+		                                                               flags))
+	{
+	}
+
+	ORION_FORCE_INLINE auto AutoConsoleCommand::Execute(ReadonlySpan<StringView> arguments) noexcept
+		-> ConsoleCommandResult
+	{
+		ORION_ASSERT_DEBUG_SLOW(_console_command);
+		return _console_command->Execute(arguments);
+	}
+
+	ORION_FORCE_INLINE auto AutoConsoleCommand::Flags() const noexcept -> ConsoleCommandFlags
+	{
+		ORION_ASSERT_DEBUG_SLOW(_console_command);
+		return _console_command->Flags();
+	}
+
 }  // namespace Orion::Engine::Console
