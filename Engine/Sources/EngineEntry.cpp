@@ -196,8 +196,6 @@ namespace Orion::Engine
 			return;
 		}
 
-		_application->OnInitialization();
-
 		// TODO(SandNoodle): Make Updates Per Second (UPS) configurable.
 		Float64 accumulator           = 0.0;
 		Float64 fixed_update_interval = 1.0 / 60.0;
@@ -254,7 +252,5 @@ namespace Orion::Engine
 				}
 			}
 		}
-
-		_application->OnShutdown();
 	}
 }  // namespace Orion::Engine
