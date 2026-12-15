@@ -166,10 +166,10 @@ namespace Orion::Engine::Platform
 	/// @warning DO NOT USE DIRECTLY! All threaded calls should be handled through the TaskSystem.
 	void ThreadDetach(PlatformThreadHandle thread) noexcept;
 
-	/// @brief Queries the underlying platform and suspends the calling thread for \p milliseconds.
-	/// @param[IN, REQUIRED] milliseconds Duration (in milliseconds) of the thread suspension.
+	/// @brief Queries the underlying platform and suspends the calling thread for \p nanoseconds.
+	/// @param[IN, REQUIRED] nanoseconds Duration (in milliseconds) of the thread suspension.
 	/// @warning Suspension may NOT be exact on some platforms due to thread scheduling.
-	void ThreadSleep(UInt32 milliseconds) noexcept;
+	void ThreadSleep(UInt64 nanoseconds) noexcept;
 
 	/// @brief Queries the underlying platform and sets affinity of a given \p thread.
 	/// @param[IN, REQUIRED] thread Thread of which to set the affinity.

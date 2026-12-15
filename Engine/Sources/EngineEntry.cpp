@@ -247,8 +247,10 @@ namespace Orion::Engine
 				Float64 frame_time_target  = 1.0 / frame_rate_target;
 				Float64 frame_time_elapsed = static_cast<Float64>(time_current - time_previous) / time_clock_frequency;
 				if (frame_time_elapsed < frame_rate_target) {
-					Float64 sleep_duration_milliseconds = (frame_time_target - frame_time_elapsed) * 1000.0;
-					Platform::ThreadSleep(static_cast<UInt32>(sleep_duration_milliseconds));
+					// NOTE: Convert the sleep duration from seconds to nanoseconds.
+					// TODO(SandNoodle): Introduce unit conversion instead of hardcoding this magic number.
+					Float64 sleep_duration_nanoseconds = (frame_time_target - frame_time_elapsed) * 1'000'000'000.0;
+					Platform::ThreadSleep(static_cast<UInt64>(sleep_duration_nanoseconds));
 				}
 			}
 		}

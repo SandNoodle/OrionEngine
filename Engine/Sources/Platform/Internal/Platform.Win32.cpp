@@ -96,7 +96,6 @@ namespace Orion::Engine::Platform
 		// Query the performance counter, so we can normalize TimeCurrent(...) relative to the engine's start.
 		QueryPerformanceCounter(&platform_state.clock_start_time);
 
-		// TODO(SandNoodle): Use the newer waitable timers.
 		// Query resolution range of the multimedia timers, so we can better control Sleep.
 		{
 			TIMECAPS tc;
@@ -414,10 +413,42 @@ namespace Orion::Engine::Platform
 		}
 	}
 
-	void ThreadSleep(UInt32 milliseconds) noexcept
+	void ThreadSleep(UInt64 nanoseconds) noexcept
 	{
+		// 1. Attempt to sleep using the WaitableTimer...
+		DWORD timer_flags        = CREATE_WAITABLE_TIMER_HIGH_RESOLUTION;
+		DWORD timer_access_flags = TIMER_ALL_ACCESS;
+		HANDLE waitable_timer    = CreateWaitableTimerExW(nullptr, nullptr, timer_flags, timer_access_flags);
+		if (waitable_timer) {
+			// NOTE: WinApi documentation states that waits are signaled in 100ns intervals.
+			//       Also, relative interval is declared with negative units.
+			// See: https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-setwaitabletimerex
+			LARGE_INTEGER time_to_wait;
+			time_to_wait.QuadPart = -(static_cast<LONGLONG>(nanoseconds) / 100);
+			if (SetWaitableTimerEx(waitable_timer, &time_to_wait, 0, nullptr, nullptr, nullptr, 0) != 0) {
+				WaitForSingleObject(waitable_timer, INFINITE);
+			}
+
+			CloseHandle(waitable_timer);
+			return;
+		}
+
+		// 2. ...if that failed try to use WaitableEvent...
+		// TODO(SandNoodle): Introduce unit conversion instead of hardcoding this magic number.
+		DWORD wait_duration_milliseconds = static_cast<DWORD>(nanoseconds) * 1'000'000;
+
+		DWORD event_flags        = 0;
+		DWORD event_access_flags = EVENT_ALL_ACCESS;
+		HANDLE waitable_event    = CreateEventExW(nullptr, nullptr, event_flags, event_access_flags);
+		if (waitable_event) {
+			WaitForSingleObjectEx(waitable_event, wait_duration_milliseconds, false);
+			CloseHandle(waitable_timer);
+			return;
+		}
+
+		// 3. ...and if that failed, use the plain old Sleep.
 		timeBeginPeriod(platform_state.timer_period_resolution);
-		Sleep(milliseconds);
+		Sleep(wait_duration_milliseconds);
 		timeEndPeriod(platform_state.timer_period_resolution);
 	}
 

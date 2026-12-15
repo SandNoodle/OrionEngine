@@ -268,7 +268,7 @@ namespace Orion::Engine::Platform
 		}
 	}
 
-	void ThreadSleep([[maybe_unused]] UInt32 milliseconds) noexcept
+	void ThreadSleep([[maybe_unused]] UInt64 nanoseconds) noexcept
 	{
 		ORION_NOT_IMPLEMENTED();
 	}
