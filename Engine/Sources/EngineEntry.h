@@ -46,7 +46,7 @@ namespace Orion::Engine
 		private:
 		Memory::ArenaAllocator* _persistent_allocator{ nullptr };
 
-		Bool8 _is_running{ true };
+		Bool8 _is_running{ false };
 
 		IApplication* _application{ nullptr };
 

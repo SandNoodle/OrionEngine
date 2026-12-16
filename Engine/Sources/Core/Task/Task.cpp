@@ -14,7 +14,7 @@ namespace Orion::Engine::Task
 		return Platform::MemoryAllocate(size_in_bytes);
 	}
 
-	void Task::operator delete(void* ptr, USize size_in_bytes)
+	void Task::operator delete(void* ptr, [[maybe_unused]] USize size_in_bytes)
 	{
 		ORION_ASSERT_DEBUG_SLOW(ptr);
 		ORION_ASSERT_DEBUG_SLOW(size_in_bytes > 0);
