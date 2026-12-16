@@ -92,6 +92,17 @@ namespace Orion::Engine
 		template <typename R, typename... Args> struct Decay<R(Args...)> { using Type = R (*)(Args...); };
 		template <typename R, typename... Args> struct Decay<R(Args..., ...)> { using Type = R (*)(Args..., ...); };
 		// clang-format on
+
+		// clang-format off
+		template <typename T>
+		Bool8 IsFunctionPointerNull(const T&) { return false; }
+		template <typename Result, typename... Arguments>
+		Bool8 IsFunctionPointerNull(Result (*const& fn)(Arguments...)) noexcept { return fn == nullptr; }
+		template <typename Result, typename Class, typename... Arguments>
+		Bool8 IsFunctionPointerNull(Result (Class::* const& fn)(Arguments...)) noexcept { return fn == nullptr; }
+		template <typename Result, typename Class, typename... Arguments>
+		Bool8 IsFunctionPointerNull(Result (Class::* const& fn)(Arguments...) const) noexcept { return fn == nullptr; }
+		// clang-format on
 	}  // namespace Internal
 
 	/// @brief Attempts to remove a reference qualifier from a given type (if present).
@@ -158,6 +169,10 @@ namespace Orion::Engine
 	/// @brief Checks if a given type is a pointer type, evaluating to `true` if it is.
 	template <typename T>
 	inline constexpr bool IsPointer = Internal::IsPointer<T>;
+
+	// @brief Checks if a given type is a function pointer AND is not null, evaluating to `true` if it is.
+	template <typename T>
+	inline constexpr bool IsFunctionPointerNull = Internal::IsFunctionPointerNull<T>;
 	// NOLINTEND(readability-identifier-naming)
 
 	/// @brief Attempts to perform type conversions to the ones performed when passing function arguments by value.

@@ -342,13 +342,15 @@ namespace Orion::Engine
 		template <typename Fn>
 		auto FunctionBase<R(Args...), StorageSize>::DoCreate(Fn&& fn) -> void
 		{
-			using FunctorManagerType = FunctorManager<typename Decay<Fn>::Type, R, Args...>;
-
-			// TODO(SandNoodle): Check for fn != null here - in else branch set both functions to nul here - in else
-			//                   branch set both functions to nullptr.
-			_functor_manager = &FunctorManagerType::Manager;
-			_functor_invoke  = &FunctorManagerType::Invoker;
-			FunctorManagerType::CreateFunctor(_storage.data, Forward<Fn>(fn));
+			if (!IsFunctionPointerNull(fn)) [[likely]] {
+				using FunctorManagerType = FunctorManager<typename Decay<Fn>::Type, R, Args...>;
+				_functor_manager         = &FunctorManagerType::Manager;
+				_functor_invoke          = &FunctorManagerType::Invoker;
+				FunctorManagerType::CreateFunctor(_storage.data, Forward<Fn>(fn));
+			} else {
+				_functor_manager = nullptr;
+				_functor_invoke  = nullptr;
+			}
 		}
 
 		template <typename R, typename... Args, USize StorageSize>
