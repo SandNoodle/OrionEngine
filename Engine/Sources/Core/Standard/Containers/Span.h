@@ -12,8 +12,8 @@ namespace Orion::Engine
 	/// @brief Concept that is satisfied by types that allow continuous access to their underlying data.
 	template <typename ContainerT>
 	concept SpannableKind = requires(ContainerT container) {
-		{ container.Size() } -> SameAs<typename ContainerT::SizeType>;
-		{ container.Data() } -> SameAs<typename ContainerT::PointerType>;
+		{ container.Size() } -> Traits::SameAs<typename ContainerT::SizeType>;
+		{ container.Data() } -> Traits::SameAs<typename ContainerT::PointerType>;
 	};
 
 	/// @brief Describes that the amount of elements covered by a given Span is only known at runtime.

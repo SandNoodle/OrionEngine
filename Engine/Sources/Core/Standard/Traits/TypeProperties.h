@@ -4,12 +4,12 @@
 #include "Core/Standard/Traits/TypeQualifiers.h"
 #include "Platform/Compiler.h"
 
-namespace Orion::Engine
+namespace Orion::Engine::Traits
 {
 	// NOLINTBEGIN(readability-identifier-naming)
 	/// @brief Verifies if a given type is trivially constructible (see C++ standard).
 	template <typename T>
-	inline constexpr bool IsTriviallyConstructible = Platform::Compiler::IsTriviallyDestructible<T>;
+	inline constexpr bool IsTriviallyConstructible = Platform::Compiler::IsTriviallyConstructible<T>;
 
 	/// @brief Verifies if a given type is trivially copyable (see C++ standard).
 	template <class T>

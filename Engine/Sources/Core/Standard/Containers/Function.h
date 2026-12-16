@@ -3,11 +3,10 @@
 #include "OrionEngine.h"
 
 #include "Core/Assert.h"
+#include "Core/Standard/Memory/Lifetime.h"
 #include "Core/Standard/Traits/TypeComparison.h"
 #include "Core/Standard/Traits/TypeQualifiers.h"
 #include "Core/Standard/Utility/MoveAndForward.h"
-
-#include <new>
 
 namespace Orion::Engine
 {
@@ -16,12 +15,16 @@ namespace Orion::Engine
 
 	/// @brief Concept that is satisfied by a callable types. Example(s): function pointers, member functions, etc.
 	template <typename T, USize StorageSize, typename R, typename... Args>
-	concept FunctionCallableKind = !IsSame<Decay<T>, Function<R(Args...), StorageSize>>;
+	concept FunctionCallableKind = !Traits::IsSame<Traits::Decay<T>, Function<R(Args...), StorageSize>>;
 
 	namespace Internal
 	{
 		template <typename Signature, USize StorageSize>
 		class FunctionBase;
+
+		/// @brief Checks whenever a given type T is a function pointer and if so, it's not null.
+		template <typename T>
+		bool IsFunctionPointerNull(const T&);
 
 		/// @brief Represents a helper structure, that guarantees the correct alignment of the stored callable.
 		/// @details Inspired by eastl::function's implementation.
@@ -67,7 +70,7 @@ namespace Orion::Engine
 			Move,
 		};
 
-		/// @brief Helper class for managing functor's storage.
+		/// @brief Helper class for managing functor's inline storage.
 		template <typename Functor, typename R, typename... Args>
 		class FunctorManager final
 		{
@@ -91,7 +94,35 @@ namespace Orion::Engine
 			/// @brief Helper function for calling a functor with given \p args.
 			/// @param[IN, REQUIRED] args Arguments to be passed into a functor.
 			/// @param[IN, REQUIRED] storage Storage address of the functor.
-			/// @returns Result of the invoke.
+			/// @returns Result returned by the function.
+			static R Invoker(Args... args, void* storage);
+		};
+
+		/// @brief Helper class for managing functor's heap storage.
+		template <typename Functor, typename R, typename... Args>
+		class HeapFunctorManager final
+		{
+			public:
+			/// @brief Returns pointer to a Functor, essentially casts \p storage into the correct type.
+			/// @param[IN, REQUIRED] storage Storage location of the Functor.
+			static Functor* GetFunctorPointer(void* storage) noexcept;
+
+			/// @brief Creates and initializes new Functor from \p fn in a \p storage.
+			/// @param[IN, REQUIRED] storage Storage location of the Functor.
+			/// @param[IN, REQUIRED] fn Function to be stored.
+			template <typename Fn>
+			static void CreateFunctor(void* storage, Fn&& fn);
+
+			/// @brief Helper function for managing functor storage operations.
+			/// @param[IN, REQUIRED] dst Pointer to a destination storage.
+			/// @param[IN, REQUIRED] src Pointer to a source storage.
+			/// @param[IN, REQUIRED] op Operation to perform.
+			static void Manager(void* dst, void* src, FunctorManagerOperation op) noexcept;
+
+			/// @brief Helper function for calling a functor with given \p args.
+			/// @param[IN, REQUIRED] args Arguments to be passed into a functor.
+			/// @param[IN, REQUIRED] storage Storage address of the functor.
+			/// @returns Result returned by the function.
 			static R Invoker(Args... args, void* storage);
 		};
 
@@ -142,6 +173,7 @@ namespace Orion::Engine
 
 			private:
 			template <typename Fn>
+				requires(FunctionCallableKind<Fn, StorageSize, R, Args...>)
 			void DoCreate(Fn&& fn);
 			void DoDestroy() noexcept;
 			void DoCopy(const ThisType& other) noexcept;
@@ -164,12 +196,6 @@ namespace Orion::Engine
 		using BaseType   = Internal::FunctionBase<R(Args...), StorageSize>;
 		using ReturnType = R;
 		using SizeType   = USize;
-
-		private:
-		using StorageType = Internal::FunctionStorage<StorageSize>;
-
-		private:
-		StorageType _storage;
 
 		public:
 		Function() = default;
@@ -200,6 +226,30 @@ namespace Orion::Engine
 	// -- Implementation.
 	namespace Internal
 	{
+		template <typename T>
+		bool IsFunctionPointerNull(const T&)
+		{
+			return false;
+		}
+
+		template <typename Result, typename... Arguments>
+		bool IsFunctionPointerNull(Result (*const& fn)(Arguments...)) noexcept
+		{
+			return fn == nullptr;
+		}
+
+		template <typename Result, typename Class, typename... Arguments>
+		bool IsFunctionPointerNull(Result (Class::* const& fn)(Arguments...)) noexcept
+		{
+			return fn == nullptr;
+		}
+
+		template <typename Result, typename Class, typename... Arguments>
+		bool IsFunctionPointerNull(Result (Class::* const& fn)(Arguments...) const) noexcept
+		{
+			return fn == nullptr;
+		}
+
 		template <typename Functor, typename R, typename... Args>
 		auto FunctorManager<Functor, R, Args...>::GetFunctorPointer(void* storage) noexcept -> Functor*
 		{
@@ -211,7 +261,6 @@ namespace Orion::Engine
 		template <typename Fn>
 		auto FunctorManager<Functor, R, Args...>::CreateFunctor(void* storage, Fn&& fn) -> void
 		{
-			// TODO(SandNoodle): Use functions from Lifetime.h here.
 			::new (GetFunctorPointer(storage)) Functor(Forward<Fn>(fn));
 		}
 
@@ -223,22 +272,20 @@ namespace Orion::Engine
 				case FunctorManagerOperation::Destroy:
 				{
 					ORION_ASSERT_DEBUG_SLOW(dst);
-					GetFunctorPointer(dst)->~Functor();
+					Memory::DestructItems(GetFunctorPointer(dst), 1);
 				} break;
 				case FunctorManagerOperation::Copy:
 				{
 					ORION_ASSERT_DEBUG_SLOW(dst);
 					ORION_ASSERT_DEBUG_SLOW(src);
-					// TODO(SandNoodle): Use functions from Lifetime.h here.
-					::new (GetFunctorPointer(dst)) Functor(*GetFunctorPointer(src));
+					Memory::ConstructItem(GetFunctorPointer(dst), *GetFunctorPointer(src));
 				} break;
 				case FunctorManagerOperation::Move:
 				{
 					ORION_ASSERT_DEBUG_SLOW(dst);
 					ORION_ASSERT_DEBUG_SLOW(src);
-					// TODO(SandNoodle): Use functions from Lifetime.h here.
-					::new (GetFunctorPointer(dst)) Functor(Move(*GetFunctorPointer(src)));
-					GetFunctorPointer(dst)->~Functor();
+					Memory::ConstructItem(GetFunctorPointer(dst), Move(*GetFunctorPointer(src)));
+					Memory::DestructItems(GetFunctorPointer(src), 1);
 				} break;
 				default:
 					break;
@@ -340,10 +387,11 @@ namespace Orion::Engine
 
 		template <typename R, typename... Args, USize StorageSize>
 		template <typename Fn>
+			requires(FunctionCallableKind<Fn, StorageSize, R, Args...>)
 		auto FunctionBase<R(Args...), StorageSize>::DoCreate(Fn&& fn) -> void
 		{
-			if (!IsFunctionPointerNull(fn)) [[likely]] {
-				using FunctorManagerType = FunctorManager<typename Decay<Fn>::Type, R, Args...>;
+			if (!IsFunctionPointerNull<Fn>(fn)) [[likely]] {
+				using FunctorManagerType = FunctorManager<Traits::Decay<Fn>, R, Args...>;
 				_functor_manager         = &FunctorManagerType::Manager;
 				_functor_invoke          = &FunctorManagerType::Invoker;
 				FunctorManagerType::CreateFunctor(_storage.data, Forward<Fn>(fn));
@@ -439,7 +487,7 @@ namespace Orion::Engine
 		requires(FunctionCallableKind<Fn, StorageSize, R, Args...>)
 	auto Function<R(Args...), StorageSize>::operator=(Fn&& fn) noexcept -> ThisType&
 	{
-		BaseType::operator=(fn);
+		BaseType::operator=(Forward<Fn>(fn));
 		return *this;
 	}
 

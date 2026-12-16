@@ -17,14 +17,14 @@ namespace Orion::Engine::Console
 {
 	/// @brief Concept that defines ConsoleVariable types supported by the ConsoleSystem.
 	template <typename T>
-	concept ConsoleVariableTypeKind = SameAs<T, Bool8>    //
-	                               || SameAs<T, Int32>    //
-	                               || SameAs<T, Int64>    //
-	                               || SameAs<T, UInt32>   //
-	                               || SameAs<T, UInt64>   //
-	                               || SameAs<T, Float32>  //
-	                               || SameAs<T, Float64>  //
-	                               || SameAs<T, String>   //
+	concept ConsoleVariableTypeKind = Traits::SameAs<T, Bool8>    //
+	                               || Traits::SameAs<T, Int32>    //
+	                               || Traits::SameAs<T, Int64>    //
+	                               || Traits::SameAs<T, UInt32>   //
+	                               || Traits::SameAs<T, UInt64>   //
+	                               || Traits::SameAs<T, Float32>  //
+	                               || Traits::SameAs<T, Float64>  //
+	                               || Traits::SameAs<T, String>   //
 		;
 
 	/// @brief Represents properties of a given ConsoleVariable.

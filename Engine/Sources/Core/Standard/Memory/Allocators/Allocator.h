@@ -12,9 +12,9 @@ namespace Orion::Engine::Memory
 	/// @brief Concept that is satisfied by a type that meets the requirements of being a Memory Allocator.
 	template <typename T>
 	concept AllocatorKind = requires(T allocator, USize size_in_bytes, USize alignment, void* ptr) {
-		{ allocator.Allocate(size_in_bytes, alignment) } -> SameAs<void*>;
-		{ allocator.Free(ptr) } -> SameAs<void>;
-		{ allocator.FreeAll() } -> SameAs<void>;
+		{ allocator.Allocate(size_in_bytes, alignment) } -> Traits::SameAs<void*>;
+		{ allocator.Free(ptr) } -> Traits::SameAs<void>;
+		{ allocator.FreeAll() } -> Traits::SameAs<void>;
 	};
 
 	/// @brief Helper function that performs type-sized allocation fo a single element.

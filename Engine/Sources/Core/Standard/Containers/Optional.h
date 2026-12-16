@@ -13,7 +13,7 @@ namespace Orion::Engine
 	namespace Internal
 	{
 		template <typename T>
-		concept OptionalKind = !IsLValueReference<T> && !IsSame<T, void>;
+		concept OptionalKind = !Traits::IsLValueReference<T> && !Traits::IsSame<T, void>;
 
 		/// @brief Represents a no-value type.
 		struct OptionalNull

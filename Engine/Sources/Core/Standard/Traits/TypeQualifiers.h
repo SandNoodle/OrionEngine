@@ -1,13 +1,17 @@
 #pragma once
 
-namespace Orion::Engine
+namespace Orion::Engine::Traits
 {
 	namespace Internal
 	{
 		// clang-format off
+		template <typename T> struct TypeIdentity { using Type = T; };
+		// clang-format on
+
+		// clang-format off
 		template <typename T> struct RemoveReference { using Type = T; };
 		template <typename T> struct RemoveReference<T&> { using Type = T; };
-		template <typename T> struct RemoveReference<const T&> { using Type = T; };
+		template <typename T> struct RemoveReference<T&&> { using Type = T; };
 		// clang-format on
 
 		// clang-format off
@@ -36,6 +40,12 @@ namespace Orion::Engine
 		// clang-format on
 
 		// clang-format off
+		template <typename T> auto TryAddPointer(int) -> TypeIdentity<typename RemoveReference<T>::Type*>;
+		template <typename T> auto TryAddPointer(...) -> TypeIdentity<T>;
+		template <typename T> struct AddPointer : decltype(TryAddPointer<T>(0)) {};
+		// clang-format on
+
+		// clang-format off
 		template <typename T> struct AddConst { using Type = const T; };
 		template <typename T> struct AddVolatile { using Type = volatile T; };
 		template <typename T> struct AddConstVolatile { using Type = const volatile T; };
@@ -43,7 +53,6 @@ namespace Orion::Engine
 
 		// clang-format off
 		// NOLINTBEGIN(readability-identifier-naming)
-		template <typename T> struct TypeIdentity { using Type = T; };
 		template <typename T> auto TryAddLValueReference(int) -> TypeIdentity<T&>;
 		template <typename T> auto TryAddLValueReference(...) -> TypeIdentity<T>;
 		template <typename T> auto TryAddRValueReference(int) -> TypeIdentity<T&&>;
@@ -84,25 +93,21 @@ namespace Orion::Engine
 		template <typename T> inline constexpr bool IsPointer<const volatile T*> = true;
 		// clang-format on
 		// NOLINTEND(readability-identifier-naming)
-
+		//
 		// clang-format off
-		template <typename T> struct Decay : RemoveConstVolatile<T> {};
-		template <typename T> struct Decay<T[]> { using Type = T*; };
-		template <typename T, USize N> struct Decay<T[N]> { using Type = T*; };
-		template <typename R, typename... Args> struct Decay<R(Args...)> { using Type = R (*)(Args...); };
-		template <typename R, typename... Args> struct Decay<R(Args..., ...)> { using Type = R (*)(Args..., ...); };
+		template <bool, class T, class> struct Condition { using Type = T; };
+		template <class T, class F> struct Condition<false, T, F> { using Type = F; };
 		// clang-format on
 
 		// clang-format off
-		template <typename T>
-		Bool8 IsFunctionPointerNull(const T&) { return false; }
-		template <typename Result, typename... Arguments>
-		Bool8 IsFunctionPointerNull(Result (*const& fn)(Arguments...)) noexcept { return fn == nullptr; }
-		template <typename Result, typename Class, typename... Arguments>
-		Bool8 IsFunctionPointerNull(Result (Class::* const& fn)(Arguments...)) noexcept { return fn == nullptr; }
-		template <typename Result, typename Class, typename... Arguments>
-		Bool8 IsFunctionPointerNull(Result (Class::* const& fn)(Arguments...) const) noexcept { return fn == nullptr; }
+		template <typename T> struct DecaySelector : Condition<IsConst<const T>, RemoveConstVolatile<T>, AddPointer<T>>::Type { };
+		template <typename T> struct DecaySelector<T[]> { using Type = T*; };
+		template <typename T, USize N> struct DecaySelector<T[N]> { using Type = T*; };
+		template <typename T> struct Decay { using Type = DecaySelector<T>::Type; };
+		template <typename T> struct Decay<T&> { using Type = DecaySelector<T>::Type; };
+		template <typename T> struct Decay<T&&> { using Type = DecaySelector<T>::Type; };
 		// clang-format on
+
 	}  // namespace Internal
 
 	/// @brief Attempts to remove a reference qualifier from a given type (if present).
@@ -149,6 +154,10 @@ namespace Orion::Engine
 	template <typename T>
 	using AddRValueReference = Internal::AddRValueReference<T>::Type;
 
+	/// @brief Attempts to add a pointer to a type (if possible).
+	template <typename T>
+	using AddPointer = Internal::AddPointer<T>::Type;
+
 	// NOLINTBEGIN(readability-identifier-naming)
 	/// @brief Checks if a given type is an L-Value reference, evaluating to `true` if it is.
 	template <class T>
@@ -169,13 +178,9 @@ namespace Orion::Engine
 	/// @brief Checks if a given type is a pointer type, evaluating to `true` if it is.
 	template <typename T>
 	inline constexpr bool IsPointer = Internal::IsPointer<T>;
-
-	// @brief Checks if a given type is a function pointer AND is not null, evaluating to `true` if it is.
-	template <typename T>
-	inline constexpr bool IsFunctionPointerNull = Internal::IsFunctionPointerNull<T>;
 	// NOLINTEND(readability-identifier-naming)
 
 	/// @brief Attempts to perform type conversions to the ones performed when passing function arguments by value.
 	template <typename T>
 	using Decay = Internal::Decay<T>::Type;
-}  // namespace Orion::Engine
+}  // namespace Orion::Engine::Traits

@@ -17,8 +17,8 @@ namespace Orion::Engine::Platform::Graphics
 	/// @brief Concept that is satisfied by a types that abstract a graphic API under a Render Hardware Interface (RHI).
 	template <typename RenderDeviceT>
 	concept RenderDeviceKind = requires(RenderDeviceT render_device) {
-		{ render_device.Initialize() } -> SameAs<Bool8>;
-		{ render_device.Shutdown() } -> SameAs<Bool8>;
+		{ render_device.Initialize() } -> Traits::SameAs<Bool8>;
+		{ render_device.Shutdown() } -> Traits::SameAs<Bool8>;
 	};
 
 #if defined(ORION_GRAPHICS_VULKAN)

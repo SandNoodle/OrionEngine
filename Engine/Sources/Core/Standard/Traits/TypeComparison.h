@@ -2,7 +2,7 @@
 
 #include "OrionEngine.h"
 
-namespace Orion::Engine
+namespace Orion::Engine::Traits
 {
 	// NOLINTBEGIN(readability-identifier-naming)
 	/// @brief Compares two types T and U, evaluating to `true` if both of them name the same type (taking into account

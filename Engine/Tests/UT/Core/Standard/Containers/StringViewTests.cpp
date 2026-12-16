@@ -28,7 +28,7 @@ namespace Orion::Engine::UT
 
 	TYPED_TEST(StringViewTest, Constructor_FromStringLiteral)
 	{
-		if constexpr (!IsSame<TypeParam, StringView>) {
+		if constexpr (!Traits::IsSame<TypeParam, StringView>) {
 			GTEST_SKIP() << "C-styled string literals only make sense for ANSI StringView.";
 		}
 

@@ -51,12 +51,12 @@ namespace Orion::Engine::Thread
 	template <typename T>
 	class Atomic
 	{
-		static_assert(IsTriviallyCopyable<T>                     //
-		                  && IsCopyConstructible<T>              //
-		                  && IsMoveConstructible<T>              //
-		                  && IsCopyAssignable<T>                 //
-		                  && IsMoveAssignable<T>                 //
-		                  && IsSame<T, RemoveConstVolatile<T>>,  //
+		static_assert(Traits::IsTriviallyCopyable<T>                             //
+		                  && Traits::IsCopyConstructible<T>                      //
+		                  && Traits::IsMoveConstructible<T>                      //
+		                  && Traits::IsCopyAssignable<T>                         //
+		                  && Traits::IsMoveAssignable<T>                         //
+		                  && Traits::IsSame<T, Traits::RemoveConstVolatile<T>>,  //
 		              "Atomic<T> must be trivially copyable, and copy & move constructible/assignable.");
 
 		public:
@@ -171,7 +171,7 @@ namespace Orion::Engine::Thread
 		/// @}
 	};
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	class Atomic<T>
 	{
 		public:
@@ -219,63 +219,63 @@ namespace Orion::Engine::Thread
 		/// Equivalent to FetchAdd(1) + 1.
 		/// @{
 		ORION_FORCE_INLINE constexpr ValueType operator++() noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		ORION_FORCE_INLINE constexpr ValueType operator++() volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically post-increments the current value.
 		/// Equivalent to FetchAdd(1).
 		/// @{
 		ORION_FORCE_INLINE constexpr ValueType operator++(int) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		ORION_FORCE_INLINE constexpr ValueType operator++(int) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically pre-decrements the current value.
 		/// Equivalent to FetchSub(1) - 1.
 		/// @{
 		ORION_FORCE_INLINE constexpr ValueType operator--() noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		ORION_FORCE_INLINE constexpr ValueType operator--() volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically post-decrements the current value.
 		/// Equivalent to FetchSub(1).
 		/// @{
 		ORION_FORCE_INLINE constexpr ValueType operator--(int) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		ORION_FORCE_INLINE constexpr ValueType operator--(int) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically performs bitwise AND between \p value and the value stored in the atomic.
 		/// Equivalent to FetchAnd(\p value) & \p value.
 		/// @{
 		ORION_FORCE_INLINE constexpr ValueType operator&=(ValueType value) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		ORION_FORCE_INLINE constexpr ValueType operator&=(ValueType value) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically performs bitwise OR between \p value and the value stored in the atomic.
 		/// Equivalent to FetchOr(\p value) | \p value.
 		/// @{
 		ORION_FORCE_INLINE constexpr ValueType operator|=(ValueType value) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		ORION_FORCE_INLINE constexpr ValueType operator|=(ValueType value) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically performs bitwise XOR between \p value and the value stored in the atomic.
 		/// Equivalent to FetchXor(\p value) ^ \p value.
 		/// @{
 		ORION_FORCE_INLINE constexpr ValueType operator^=(ValueType value) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		ORION_FORCE_INLINE constexpr ValueType operator^=(ValueType value) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Checks whether the atomic operations on all objects of this type are lock-free.
@@ -395,11 +395,11 @@ namespace Orion::Engine::Thread
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchMax(ValueType value,
 		                                                    MemoryOrder memory_order
 		                                                    = MemoryOrder::SequentiallyConsistent) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchMax(ValueType value,
 		                                                    MemoryOrder memory_order
 		                                                    = MemoryOrder::SequentiallyConsistent) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically performs min between \p value and the value stored in the atomic, and returns the
@@ -410,11 +410,11 @@ namespace Orion::Engine::Thread
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchMin(ValueType value,
 		                                                    MemoryOrder memory_order
 		                                                    = MemoryOrder::SequentiallyConsistent) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchMin(ValueType value,
 		                                                    MemoryOrder memory_order
 		                                                    = MemoryOrder::SequentiallyConsistent) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically performs bitwise AND between \p value and the value stored in the atomic, and returns the
@@ -425,11 +425,11 @@ namespace Orion::Engine::Thread
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchAnd(ValueType value,
 		                                                    MemoryOrder memory_order
 		                                                    = MemoryOrder::SequentiallyConsistent) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchAnd(ValueType value,
 		                                                    MemoryOrder memory_order
 		                                                    = MemoryOrder::SequentiallyConsistent) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically performs bitwise OR between \p value and the value stored in the atomic, and returns the
@@ -440,11 +440,11 @@ namespace Orion::Engine::Thread
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchOr(ValueType value,
 		                                                   MemoryOrder memory_order
 		                                                   = MemoryOrder::SequentiallyConsistent) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchOr(ValueType value,
 		                                                   MemoryOrder memory_order
 		                                                   = MemoryOrder::SequentiallyConsistent) volatile noexcept
-			requires(!FloatingPointKind<ValueType>);
+			requires(!Traits::FloatingPointKind<ValueType>);
 		/// @}
 
 		/// @brief Atomically performs bitwise XOR between \p value and the value stored in the atomic, and returns the
@@ -455,11 +455,11 @@ namespace Orion::Engine::Thread
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchXor(ValueType value,
 		                                                    MemoryOrder memory_order
 		                                                    = MemoryOrder::SequentiallyConsistent) noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		[[nodiscard]] ORION_FORCE_INLINE ValueType FetchXor(ValueType value,
 		                                                    MemoryOrder memory_order
 		                                                    = MemoryOrder::SequentiallyConsistent) volatile noexcept
-			requires(IntegralKind<ValueType>);
+			requires(Traits::IntegralKind<ValueType>);
 		/// @}
 	};
 
@@ -684,7 +684,7 @@ namespace Orion::Engine::Thread
 	{
 		ORION_ASSERT_DEBUG_SLOW(!(memory_order == MemoryOrder::Consume || memory_order == MemoryOrder::Acquire
 		                          || memory_order == MemoryOrder::AcquireRelease));
-		Platform::Compiler::Atomic::AtomicStore<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		Platform::Compiler::Atomic::AtomicStore<T>(ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically loads and returns the value at \ptr. Memory is affected according to \p memory_order.
@@ -696,7 +696,7 @@ namespace Orion::Engine::Thread
 	[[nodiscard]] ORION_FORCE_INLINE T AtomicLoad(const volatile T* ptr, MemoryOrder memory_order) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(!(memory_order == MemoryOrder::Release || memory_order == MemoryOrder::AcquireRelease));
-		return Platform::Compiler::Atomic::AtomicLoad<T>(ptr, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicLoad<T>(ptr, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically replaces the value at \p ptr with \p value (a read-modify-write operation) and returns
@@ -711,7 +711,8 @@ namespace Orion::Engine::Thread
 	                                                  T desired_value,
 	                                                  MemoryOrder memory_order) noexcept
 	{
-		return Platform::Compiler::Atomic::AtomicExchange<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicExchange<T>(
+			ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically adds \p value to the value pointed to by \p ptr and returns the previously held value.
@@ -724,7 +725,8 @@ namespace Orion::Engine::Thread
 	                                                  T desired_value,
 	                                                  MemoryOrder memory_order) noexcept
 	{
-		return Platform::Compiler::Atomic::AtomicFetchAdd<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicFetchAdd<T>(
+			ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically subtracts \p value to the value pointed to by \p ptr and returns the previously held value.
@@ -737,7 +739,8 @@ namespace Orion::Engine::Thread
 	                                                  T desired_value,
 	                                                  MemoryOrder memory_order) noexcept
 	{
-		return Platform::Compiler::Atomic::AtomicFetchSub<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicFetchSub<T>(
+			ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically performs max between \p value and the value pointed to by \p ptr and returns the previously
@@ -751,7 +754,8 @@ namespace Orion::Engine::Thread
 	                                                  T desired_value,
 	                                                  MemoryOrder memory_order) noexcept
 	{
-		return Platform::Compiler::Atomic::AtomicFetchMax<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicFetchMax<T>(
+			ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically performs min between \p value and the value pointed to by \p ptr and returns the previously
@@ -766,7 +770,8 @@ namespace Orion::Engine::Thread
 	                                                  T desired_value,
 	                                                  MemoryOrder memory_order) noexcept
 	{
-		return Platform::Compiler::Atomic::AtomicFetchMin<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicFetchMin<T>(
+			ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically performs bitwise AND between \p value and the value pointed to by \p ptr and returns the
@@ -781,7 +786,8 @@ namespace Orion::Engine::Thread
 	                                                  T desired_value,
 	                                                  MemoryOrder memory_order) noexcept
 	{
-		return Platform::Compiler::Atomic::AtomicFetchAnd<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicFetchAnd<T>(
+			ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically performs bitwise OR between \p value and the value pointed to by \p ptr and returns the
@@ -796,7 +802,8 @@ namespace Orion::Engine::Thread
 	                                                 T desired_value,
 	                                                 MemoryOrder memory_order) noexcept
 	{
-		return Platform::Compiler::Atomic::AtomicFetchOr<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicFetchOr<T>(
+			ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Atomically performs bitwise XOR between \p value and the value pointed to by \p ptr and returns the
@@ -811,7 +818,8 @@ namespace Orion::Engine::Thread
 	                                                  T desired_value,
 	                                                  MemoryOrder memory_order) noexcept
 	{
-		return Platform::Compiler::Atomic::AtomicFetchXor<T>(ptr, desired_value, EnumAsUnderlyingType(memory_order));
+		return Platform::Compiler::Atomic::AtomicFetchXor<T>(
+			ptr, desired_value, Traits::EnumAsUnderlyingType(memory_order));
 	}
 
 	/// @brief Checks whether the atomic operations on all objects of this type pointed to by \p ptr are lock-free.
@@ -844,8 +852,8 @@ namespace Orion::Engine::Thread
 		return Platform::Compiler::Atomic::AtomicCompareExchangeWeak<T>(ptr,
 		                                                                expected_value,
 		                                                                desired_value,
-		                                                                EnumAsUnderlyingType(success_order),
-		                                                                EnumAsUnderlyingType(failure_order));
+		                                                                Traits::EnumAsUnderlyingType(success_order),
+		                                                                Traits::EnumAsUnderlyingType(failure_order));
 	}
 
 	/// @brief Atomically compares the dereferenced value of `\p ptr` with that of \p expected_value.
@@ -869,8 +877,8 @@ namespace Orion::Engine::Thread
 		return Platform::Compiler::Atomic::AtomicCompareExchangeStrong<T>(ptr,
 		                                                                  expected_value,
 		                                                                  desired_value,
-		                                                                  EnumAsUnderlyingType(success_order),
-		                                                                  EnumAsUnderlyingType(failure_order));
+		                                                                  Traits::EnumAsUnderlyingType(success_order),
+		                                                                  Traits::EnumAsUnderlyingType(failure_order));
 	}
 
 	/// @brief Establishes memory synchronization ordering of non-atomic and relaxed atomic accesses, as instructed by
@@ -878,7 +886,7 @@ namespace Orion::Engine::Thread
 	/// @param[IN, REQUIRED] order Memory ordering for this fence.
 	ORION_FORCE_INLINE void AtomicThreadFence(MemoryOrder order) noexcept
 	{
-		Platform::Compiler::Atomic::AtomicThreadFence(EnumAsUnderlyingType(order));
+		Platform::Compiler::Atomic::AtomicThreadFence(Traits::EnumAsUnderlyingType(order));
 	}
 
 	// -- Implementation.
@@ -998,209 +1006,209 @@ namespace Orion::Engine::Thread
 		return AtomicCompareExchangeStrong<T>(&_value, expected_value, desired_value, success_order, failure_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	constexpr Atomic<T>::Atomic(ValueType value) noexcept : _value(value)
 	{
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator=(ValueType value) noexcept -> ValueType
 	{
 		Store(value);
 		return value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator=(ValueType value) volatile noexcept -> ValueType
 	{
 		Store(value);
 		return value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr Atomic<T>::operator T() const noexcept
 	{
 		return Load();
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr Atomic<T>::operator T() const volatile noexcept
 	{
 		return Load();
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator+=(ValueType value) noexcept -> ValueType
 	{
 		return FetchAdd(value) + value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator+=(ValueType value) volatile noexcept -> ValueType
 	{
 		return FetchAdd(value) + value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator-=(ValueType value) noexcept -> ValueType
 	{
 		return FetchSub(value) - value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator-=(ValueType value) volatile noexcept -> ValueType
 	{
 		return FetchSub(value) - value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator++() noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchAdd(1) + 1;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator++() volatile noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchAdd(1) + 1;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator++(int) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchAdd(1);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator++(int) volatile noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchAdd(1);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator--() noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchSub(1) - 1;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator--() volatile noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchSub(1) - 1;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator--(int) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchSub(1);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator--(int) volatile noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchSub(1);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator&=(ValueType value) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchAnd(value) & value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator&=(ValueType value) volatile noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchAnd(value) & value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator|=(ValueType value) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchOr(value) | value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator|=(ValueType value) volatile noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchOr(value) | value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator^=(ValueType value) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchXor(value) ^ value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE constexpr auto Atomic<T>::operator^=(ValueType value) volatile noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return FetchXor(value) ^ value;
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::IsLockFree() const noexcept -> Bool8
 	{
 		return AtomicIsLockFree<ValueType>(&_value);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::IsLockFree() const volatile noexcept -> Bool8
 	{
 		return AtomicIsLockFree<ValueType>(&_value);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::Store(ValueType value, MemoryOrder memory_order) noexcept -> void
 	{
 		AtomicStore<ValueType>(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::Store(ValueType value, MemoryOrder memory_order) volatile noexcept -> void
 	{
 		AtomicStore<ValueType>(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::Load(MemoryOrder memory_order) const noexcept -> ValueType
 	{
 		return AtomicLoad<ValueType>(&_value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::Load(MemoryOrder memory_order) const volatile noexcept -> ValueType
 	{
 		return AtomicLoad<ValueType>(&_value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::Exchange(ValueType value, MemoryOrder memory_order) noexcept -> ValueType
 	{
 		return AtomicExchange(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::Exchange(ValueType value, MemoryOrder memory_order) volatile noexcept
 		-> ValueType
 	{
 		return AtomicExchange(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	auto Atomic<T>::CompareExchangeWeak(ValueType& expected_value,
 	                                    ValueType desired_value,
 	                                    MemoryOrder success_order,
@@ -1209,7 +1217,7 @@ namespace Orion::Engine::Thread
 		return AtomicCompareExchangeWeak<T>(&_value, expected_value, desired_value, success_order, failure_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	auto Atomic<T>::CompareExchangeWeak(ValueType& expected_value,
 	                                    ValueType desired_value,
 	                                    MemoryOrder success_order,
@@ -1218,7 +1226,7 @@ namespace Orion::Engine::Thread
 		return AtomicCompareExchangeWeak<T>(&_value, expected_value, desired_value, success_order, failure_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	auto Atomic<T>::CompareExchangeStrong(ValueType& expected_value,
 	                                      ValueType desired_value,
 	                                      MemoryOrder success_order,
@@ -1227,7 +1235,7 @@ namespace Orion::Engine::Thread
 		return AtomicCompareExchangeStrong<T>(&_value, expected_value, desired_value, success_order, failure_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	auto Atomic<T>::CompareExchangeStrong(ValueType& expected_value,
 	                                      ValueType desired_value,
 	                                      MemoryOrder success_order,
@@ -1236,102 +1244,102 @@ namespace Orion::Engine::Thread
 		return AtomicCompareExchangeStrong<T>(&_value, expected_value, desired_value, success_order, failure_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchAdd(ValueType value, MemoryOrder memory_order) noexcept -> ValueType
 	{
 		return AtomicFetchAdd(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchAdd(ValueType value, MemoryOrder memory_order) volatile noexcept
 		-> ValueType
 	{
 		return AtomicFetchAdd(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchSub(ValueType value, MemoryOrder memory_order) noexcept -> ValueType
 	{
 		return AtomicFetchSub(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchSub(ValueType value, MemoryOrder memory_order) volatile noexcept
 		-> ValueType
 	{
 		return AtomicFetchSub(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchMax(ValueType value, MemoryOrder memory_order) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchMax(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchMax(ValueType value, MemoryOrder memory_order) volatile noexcept
 		-> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchMax(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchMin(ValueType value, MemoryOrder memory_order) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchMin(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchMin(ValueType value, MemoryOrder memory_order) volatile noexcept
 		-> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchMin(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchAnd(ValueType value, MemoryOrder memory_order) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchAnd(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchAnd(ValueType value, MemoryOrder memory_order) volatile noexcept
 		-> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchAnd(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchOr(ValueType value, MemoryOrder memory_order) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchOr(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchOr(ValueType value, MemoryOrder memory_order) volatile noexcept -> ValueType
-		requires(!FloatingPointKind<ValueType>)
+		requires(!Traits::FloatingPointKind<ValueType>)
 	{
 		return AtomicFetchOr(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchXor(ValueType value, MemoryOrder memory_order) noexcept -> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchXor(&_value, value, memory_order);
 	}
 
-	template <ArithmeticKind T>
+	template <Traits::ArithmeticKind T>
 	ORION_FORCE_INLINE auto Atomic<T>::FetchXor(ValueType value, MemoryOrder memory_order) volatile noexcept
 		-> ValueType
-		requires(IntegralKind<ValueType>)
+		requires(Traits::IntegralKind<ValueType>)
 	{
 		return AtomicFetchXor(&_value, value, memory_order);
 	}
@@ -1497,8 +1505,8 @@ namespace Orion::Engine::Thread
 		return AtomicCompareExchangeWeak<T>(&_value,
 		                                    expected_value,
 		                                    desired_value,
-		                                    EnumAsUnderlyingType(success_order),
-		                                    EnumAsUnderlyingType(failure_order));
+		                                    Traits::EnumAsUnderlyingType(success_order),
+		                                    Traits::EnumAsUnderlyingType(failure_order));
 	}
 
 	template <typename T>
@@ -1510,8 +1518,8 @@ namespace Orion::Engine::Thread
 		return AtomicCompareExchangeWeak<T>(&_value,
 		                                    expected_value,
 		                                    desired_value,
-		                                    EnumAsUnderlyingType(success_order),
-		                                    EnumAsUnderlyingType(failure_order));
+		                                    Traits::EnumAsUnderlyingType(success_order),
+		                                    Traits::EnumAsUnderlyingType(failure_order));
 	}
 
 	template <typename T>

@@ -10,9 +10,9 @@ namespace Orion::Engine::Thread
 	/// @brief Concept that is satisfied by mutex types.
 	template <typename T>
 	concept MutexKind = requires(T t) {
-		{ t.Lock() } -> SameAs<Bool8>;
-		{ t.TryLock() } -> SameAs<Bool8>;
-		{ t.Unlock() } -> SameAs<Bool8>;
+		{ t.Lock() } -> Traits::SameAs<Bool8>;
+		{ t.TryLock() } -> Traits::SameAs<Bool8>;
+		{ t.Unlock() } -> Traits::SameAs<Bool8>;
 	};
 
 	/// @brief Represents a synchronization primitive that can be used to protect shared data from being simultaneously

@@ -6,7 +6,7 @@
 #include "Core/Standard/Traits/TypeQualifiers.h"
 #include "Platform/Compiler.h"
 
-namespace Orion::Engine
+namespace Orion::Engine::Traits
 {
 	namespace Internal
 	{

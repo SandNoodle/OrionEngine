@@ -4,6 +4,7 @@
 
 #include "Core/Standard/Containers/Vector.h"
 #include "Core/Standard/Math/Limits.h"
+#include "Core/Standard/Memory/Allocators/ArenaAllocator.h"
 #include "Core/Standard/Threads/Atomic.h"
 #include "Core/Task/TaskQueue.h"
 #include "Platform/Platform.h"
@@ -25,11 +26,14 @@ namespace Orion::Engine::Task
 	{
 		public:
 		using ThisType = TaskSystem;
+		using SizeType = USize;
 
 		private:
-		Vector<Internal::TaskWorkerThread> _worker_threads{};
-		alignas(ORION_PLATFORM_CACHE_SIZE) Thread::Atomic<USize> _current_update_frame_index;
 		alignas(ORION_PLATFORM_CACHE_SIZE) Thread::Atomic<Bool8> _is_running{ false };
+		alignas(ORION_PLATFORM_CACHE_SIZE) Thread::Atomic<USize> _current_update_frame_index;
+		Memory::ArenaAllocator _worker_thread_allocator{};
+		Internal::TaskWorkerThread* _worker_threads{ nullptr };
+		SizeType _worker_threads_count{ 0UL };
 
 		public:
 		TaskSystem()                         = default;

@@ -1,6 +1,7 @@
 #include "TestCommon.h"
 
 #include "Core/Standard/Containers/Function.h"
+#include "Core/Standard/Traits/TypeComparison.h"
 
 namespace Orion::Engine::UT
 {
@@ -112,5 +113,4 @@ namespace Orion::Engine::UT
 		ASSERT_TRUE(f2.IsValid());
 		EXPECT_EQ(f2.operator()(8UL), 8UL);
 	}
-
 }  // namespace Orion::Engine::UT

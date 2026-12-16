@@ -14,7 +14,7 @@ namespace Orion::Engine::Memory
 	/// @param[IN, REQUIRED] count Number of elements to construct.
 	///@{
 	template <typename ItemType, typename SizeType = USize>
-		requires(sizeof(ItemType) > 0 && IsZeroConstructible<ItemType>)
+		requires(sizeof(ItemType) > 0 && Traits::IsZeroConstructible<ItemType>)
 	ORION_FORCE_INLINE void DefaultConstructItems(ItemType* dst, SizeType count) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(dst);
@@ -23,7 +23,7 @@ namespace Orion::Engine::Memory
 		}
 	}
 	template <typename ItemType, typename SizeType = USize>
-		requires(sizeof(ItemType) > 0 && !IsZeroConstructible<ItemType>)
+		requires(sizeof(ItemType) > 0 && !Traits::IsZeroConstructible<ItemType>)
 	ORION_FORCE_INLINE void DefaultConstructItems(ItemType* dst, SizeType count) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(dst);
@@ -41,7 +41,7 @@ namespace Orion::Engine::Memory
 	///@{
 	template <typename SourceItemType, typename DestinationItemType = SourceItemType, typename SizeType = USize>
 		requires(sizeof(SourceItemType) > 0 && sizeof(DestinationItemType) > 0
-	             && !IsTriviallyConstructible<DestinationItemType>)
+	             && !Traits::IsTriviallyConstructible<DestinationItemType>)
 	ORION_FORCE_INLINE void ConstructItems(DestinationItemType* dst, const SourceItemType* src, SizeType count) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(src);
@@ -54,7 +54,7 @@ namespace Orion::Engine::Memory
 	}
 	template <typename SourceItemType, typename DestinationItemType = SourceItemType, typename SizeType = USize>
 		requires(sizeof(SourceItemType) > 0 && sizeof(DestinationItemType) > 0
-	             && IsTriviallyConstructible<DestinationItemType>)
+	             && Traits::IsTriviallyConstructible<DestinationItemType>)
 	ORION_FORCE_INLINE void ConstructItems(DestinationItemType* dst, const SourceItemType* src, SizeType count) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(src);
@@ -73,13 +73,21 @@ namespace Orion::Engine::Memory
 	ORION_FORCE_INLINE void ConstructItem(DestinationItemType* dst, const SourceItemType& item) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(dst);
-		::new (static_cast<void*>(dst)) DestinationItemType(item);
+		if (Traits::IsTriviallyConstructible<DestinationItemType>) {
+			Platform::MemoryCopy(dst, &item, sizeof(SourceItemType));
+		} else {
+			::new (static_cast<void*>(dst)) DestinationItemType(item);
+		}
 	}
 	template <typename SourceItemType, typename DestinationItemType = SourceItemType, typename SizeType = USize>
 	ORION_FORCE_INLINE void ConstructItem(DestinationItemType* dst, SourceItemType&& item) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(dst);
-		::new (static_cast<void*>(dst)) DestinationItemType(Move(item));
+		if (Traits::IsTriviallyConstructible<DestinationItemType>) {
+			Platform::MemoryCopy(dst, &item, sizeof(SourceItemType));
+		} else {
+			::new (static_cast<void*>(dst)) DestinationItemType(Move(item));
+		}
 	}
 	/// @}
 
@@ -101,7 +109,7 @@ namespace Orion::Engine::Memory
 	ORION_FORCE_INLINE void DestructItems(ItemType* src, SizeType count) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(src);
-		if (!IsTriviallyDestructible<ItemType>) {
+		if (!Traits::IsTriviallyDestructible<ItemType>) {
 			while (count--) {
 				src->ItemType::~ItemType();
 				++src;

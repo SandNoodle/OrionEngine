@@ -11,7 +11,7 @@ namespace Orion::Engine
 {
 	/// @brief Concept that is satisfied for any type that can be usage as Bitset's storage.
 	template <typename T>
-	concept BitsetStorageKind = UnsignedIntegerKind<T>;
+	concept BitsetStorageKind = Traits::UnsignedIntegerKind<T>;
 
 	/// @brief Represents a fixed-size sequence of N bits.
 	/// @tparam N Amount of bits to store.

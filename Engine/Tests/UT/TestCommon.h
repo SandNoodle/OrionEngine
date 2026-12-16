@@ -65,9 +65,9 @@ namespace Orion::Engine::UT
 #undef ORION_OPERATOR
 #undef ORION_COMPLEX_TYPE_ARITHMETIC_OPERATOR_LIST
 	};  // namespace Orion::Engine::UT
-	static_assert(!IsTriviallyConstructible<ComplexType>, "ComplexType cannot be trivially constructible.");
-	static_assert(!IsTriviallyCopyable<ComplexType>, "ComplexType cannot be trivially copyable.");
-	static_assert(!IsTriviallyDestructible<ComplexType>, "ComplexType cannot be trivially destructible.");
+	static_assert(!Traits::IsTriviallyConstructible<ComplexType>, "ComplexType cannot be trivially constructible.");
+	static_assert(!Traits::IsTriviallyCopyable<ComplexType>, "ComplexType cannot be trivially copyable.");
+	static_assert(!Traits::IsTriviallyDestructible<ComplexType>, "ComplexType cannot be trivially destructible.");
 
 	constexpr ComplexType::ComplexType() {}
 	constexpr ComplexType::ComplexType(const ValueType x) : x(x) {}

@@ -482,10 +482,10 @@ namespace Orion::Engine
 	constexpr auto HashMap<Key, Value, Hash, Predicate, Allocator>::Clear() noexcept -> void
 	{
 		for (SizeType index = 0; index < _capacity; ++index) {
-			if constexpr (!IsTriviallyDestructible<KeyType>) {
+			if constexpr (!Traits::IsTriviallyDestructible<KeyType>) {
 				_data[index].first.~KeyType();
 			}
-			if constexpr (!IsTriviallyDestructible<ValueType>) {
+			if constexpr (!Traits::IsTriviallyDestructible<ValueType>) {
 				_data[index].second.~ValueType();
 			}
 			_data[index].state = StorageType::State::Free;

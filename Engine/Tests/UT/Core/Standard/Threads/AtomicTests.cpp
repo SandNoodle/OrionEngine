@@ -67,7 +67,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, Operator_Pre_Increment)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(3) };
 			EXPECT_EQ(a.Load(), TypeParam(3));
 
@@ -78,7 +78,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, Operator_Post_Increment)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(3) };
 			EXPECT_EQ(a.Load(), TypeParam(3));
 
@@ -89,7 +89,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, Operator_Pre_Decrement)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(3) };
 			EXPECT_EQ(a.Load(), TypeParam(3));
 
@@ -100,7 +100,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, Operator_Pre_Post_Decrement)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(3) };
 			EXPECT_EQ(a.Load(), TypeParam(3));
 
@@ -111,7 +111,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, Operator_Bitwise_And)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(3) };
 			EXPECT_EQ(a.Load(), TypeParam(3));
 
@@ -122,7 +122,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, Operator_Bitwise_Or)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(3) };
 			EXPECT_EQ(a.Load(), TypeParam(3));
 
@@ -133,7 +133,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, Operator_Bitwise_Xor)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(3) };
 			EXPECT_EQ(a.Load(), TypeParam(3));
 
@@ -217,7 +217,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, FetchMax)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(2) };
 			EXPECT_EQ(a.Load(), TypeParam(2));
 
@@ -229,7 +229,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, FetchMin)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(2) };
 			EXPECT_EQ(a.Load(), TypeParam(2));
 
@@ -241,7 +241,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, FetchAnd)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(2) };
 			EXPECT_EQ(a.Load(), TypeParam(2));
 
@@ -253,7 +253,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, FetchOr)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(2) };
 			EXPECT_EQ(a.Load(), TypeParam(2));
 
@@ -265,7 +265,7 @@ namespace Orion::Engine::Thread::UT
 
 	TYPED_TEST_P(AtomicTest, FetchXor)
 	{
-		if constexpr (IntegralKind<TypeParam>) {
+		if constexpr (Traits::IntegralKind<TypeParam>) {
 			Atomic<TypeParam> a{ TypeParam(2) };
 			EXPECT_EQ(a.Load(), TypeParam(2));
 

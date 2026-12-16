@@ -15,7 +15,7 @@ namespace Orion::Engine
 	{
 		/// @brief Concept that defines types supported by the Result type.
 		template <typename T, typename E>
-		concept ResultKind = !IsLValueReference<T> && !IsLValueReference<E> && !IsSame<T, E>;
+		concept ResultKind = !Traits::IsLValueReference<T> && !Traits::IsLValueReference<E> && !Traits::IsSame<T, E>;
 	}  // namespace Internal
 
 	/// @brief Represents generic Error type.

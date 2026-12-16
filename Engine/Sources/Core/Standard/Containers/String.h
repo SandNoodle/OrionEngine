@@ -215,7 +215,7 @@ namespace Orion::Engine
 	template <Internal::StringEncoding T, Memory::AllocatorKind Allocator>
 	constexpr auto Internal::StringBase<T, Allocator>::Append(WideCharType character) noexcept -> ThisType&
 	{
-		if constexpr (IsSame<CharType, WideCharType>) {
+		if constexpr (Traits::IsSame<CharType, WideCharType>) {
 			this->Add(character);
 		} else {
 			CharType buffer[sizeof(WideCharType)];
@@ -265,7 +265,7 @@ namespace Orion::Engine
 	constexpr auto Internal::StringBase<T, Allocator>::GetChar(SizeType index) const noexcept -> WideCharType
 	{
 		ORION_ASSERT_DEBUG_SLOW(index < Length());
-		if constexpr (IsSame<CharType, WideCharType>) {
+		if constexpr (Traits::IsSame<CharType, WideCharType>) {
 			return BaseType::operator[](index);
 		}
 

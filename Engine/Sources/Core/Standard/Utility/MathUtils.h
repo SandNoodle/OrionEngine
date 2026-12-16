@@ -7,14 +7,14 @@
 namespace Orion::Engine
 {
 	/// @brief Verifies that the value \p v is a power of two.
-	template <IntegerKind T>
+	template <Traits::IntegerKind T>
 	[[nodiscard]] ORION_FORCE_INLINE constexpr Bool8 IsPowerOfTwo(T v) noexcept
 	{
 		return (v & (v - 1)) == 0;
 	}
 
 	/// @brief Rounds up given value \p v into the next power of two.
-	template <IntegerKind T>
+	template <Traits::IntegerKind T>
 	[[nodiscard]] ORION_FORCE_INLINE constexpr T ToNextPowerOfTwo(T v) noexcept
 	{
 		if (v < 1) [[unlikely]] {

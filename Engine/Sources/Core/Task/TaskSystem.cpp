@@ -69,7 +69,14 @@ namespace Orion::Engine::Task
 			requested_worker_thread_count = k_worker_thread_count_max;
 		}
 
-		_worker_threads.AddZeroed(requested_worker_thread_count);
+		_worker_threads = Memory::AllocateCount<Internal::TaskWorkerThread>(_worker_thread_allocator,
+		                                                                    requested_worker_thread_count);
+		if (!_worker_threads) {
+			ORION_LOG_ERROR("[TaskSystem] Failed to allocate memory for '{}' worker threads",
+			                requested_worker_thread_count);
+			return false;
+		}
+
 		for (USize index = 0; index < requested_worker_thread_count; ++index) {
 			Platform::PlatformThreadHandle thread_handle = Platform::ThreadCreate(
 				[index, this](void*) -> void { this->TaskWorkerThreadFunction(index); }, nullptr);
@@ -78,6 +85,7 @@ namespace Orion::Engine::Task
 				continue;
 			}
 			_worker_threads[index].thread_handle = thread_handle;
+			++_worker_threads_count;
 
 			// NOTE: In order to prevent the underlying platform from arbitrarily reordering/moving our worker threads
 			//       between cores - pin each one to a distinct physical CPU core.
@@ -90,9 +98,9 @@ namespace Orion::Engine::Task
 					index);
 			}
 		}
-		ORION_LOG_INFO("[TaskSystem] Initialized '{}' worker threads.", _worker_threads.Size());
+		ORION_LOG_INFO("[TaskSystem] Initialized '{}' worker threads.", _worker_threads_count);
 
-		Bool8 is_initialized = _worker_threads.Size() > 0UL;
+		Bool8 is_initialized = _worker_threads_count > 0UL;
 		if (is_initialized) {
 			ORION_LOG_INFO("[TaskSystem] Initialized.");
 		} else {
@@ -100,7 +108,7 @@ namespace Orion::Engine::Task
 			ORION_LOG_ERROR("[TaskSystem] Failed to initialize, because no worker threads were created.");
 		}
 
-		CVAR_WorkerThreadCount.SetValue(static_cast<UInt32>(_worker_threads.Size()));
+		CVAR_WorkerThreadCount.SetValue(static_cast<UInt32>(_worker_threads_count));
 		CVAR_WorkerThreadCountMax.SetValue(requested_worker_thread_count);
 		CVAR_TaskSystemInitialized.SetValue(is_initialized);
 
@@ -117,12 +125,13 @@ namespace Orion::Engine::Task
 		ORION_LOG_INFO("[TaskSystem] Shutting down.");
 		_is_running.Store(false, Thread::MemoryOrder::SequentiallyConsistent);
 
-		for (USize index = 0; index < _worker_threads.Size(); ++index) {
+		for (USize index = 0; index < _worker_threads_count; ++index) {
 			Platform::PlatformThreadHandle thread_handle = _worker_threads[index].thread_handle;
 			Platform::ThreadJoin(thread_handle);
 			Platform::ThreadDestroy(thread_handle);
 		}
-		_worker_threads.Clear();
+		_worker_thread_allocator.FreeAll();
+		_worker_threads_count = 0UL;
 
 		CVAR_WorkerThreadCount.SetValue(0UL);
 		CVAR_TaskSystemInitialized.SetValue(false);
@@ -235,11 +244,10 @@ namespace Orion::Engine::Task
 
 	USize TaskSystem::PickVictimIndex(USize local_worker_index) const noexcept
 	{
-		USize worker_threads_count = _worker_threads.Size();
-		USize update_frame_offset  = _current_update_frame_index.Load(Thread::MemoryOrder::Acquire);
-		USize candidate_index      = (local_worker_index + update_frame_offset) % worker_threads_count;
+		USize update_frame_offset = _current_update_frame_index.Load(Thread::MemoryOrder::Acquire);
+		USize candidate_index     = (local_worker_index + update_frame_offset) % _worker_threads_count;
 		if (candidate_index == local_worker_index) [[unlikely]] {
-			return (candidate_index + 1) % worker_threads_count;
+			return (candidate_index + 1) % _worker_threads_count;
 		}
 		return candidate_index;
 	}
