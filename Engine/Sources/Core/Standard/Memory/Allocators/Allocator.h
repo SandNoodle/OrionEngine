@@ -33,7 +33,7 @@ namespace Orion::Engine::Memory
 	{
 		T* ptr = Allocate<T>(allocator);
 		if (ptr) [[likely]] {
-			Memory::ConstructItem(ptr, Forward<Args>(args)...);
+			Memory::ConstructItemByArgs(ptr, Forward<Args>(args)...);
 		}
 		return ptr;
 	}

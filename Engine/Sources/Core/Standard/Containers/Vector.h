@@ -307,7 +307,7 @@ namespace Orion::Engine
 	constexpr auto Vector<T, Allocator>::AddConstruct(Args&&... args) noexcept -> void
 	{
 		this->EnsureCapacity(this->_size + 1);
-		Memory::ConstructItem(&this->_data[this->_size], Forward<Args>(args)...);
+		Memory::ConstructItemByArgs(&this->_data[this->_size], Forward<Args>(args)...);
 		this->_size += 1;
 	}
 

@@ -68,24 +68,26 @@ namespace Orion::Engine::Memory
 	/// @brief Constructs a given element into a memory, effectively begins C++'s lifetime for it.
 	/// @param[IN, REQUIRED] dst Destination address where the element will be constructed.
 	/// @param[IN, REQUIRED] item Element to construct.
-	///@{
+	/// @{
 	template <typename SourceItemType, typename DestinationItemType = SourceItemType, typename SizeType = USize>
 	ORION_FORCE_INLINE void ConstructItem(DestinationItemType* dst, const SourceItemType& item) noexcept
 	{
-		ConstructItems(dst, &item, 1UL);
+		ORION_ASSERT_DEBUG_SLOW(dst);
+		::new (static_cast<void*>(dst)) DestinationItemType(item);
 	}
 	template <typename SourceItemType, typename DestinationItemType = SourceItemType, typename SizeType = USize>
 	ORION_FORCE_INLINE void ConstructItem(DestinationItemType* dst, SourceItemType&& item) noexcept
 	{
-		ConstructItems(dst, &item, 1UL);
+		ORION_ASSERT_DEBUG_SLOW(dst);
+		::new (static_cast<void*>(dst)) DestinationItemType(Move(item));
 	}
-	///@}
+	/// @}
 
 	/// @brief Constructs a given element from \p args into a memory, effectively begins C++'s lifetime for it.
 	/// @param[IN, REQUIRED] dst Destination address where the element will be constructed.
 	/// @param[IN, OPTIONAL] args Variadic list of arguments used for constructing the element.
 	template <typename ItemType, typename... Args>
-	ORION_FORCE_INLINE void ConstructItem(ItemType* dst, Args&&... args)
+	ORION_FORCE_INLINE void ConstructItemByArgs(ItemType* dst, Args&&... args)
 	{
 		ORION_ASSERT_DEBUG_SLOW(dst);
 		::new (static_cast<void*>(dst)) ItemType(Forward<Args>(args)...);

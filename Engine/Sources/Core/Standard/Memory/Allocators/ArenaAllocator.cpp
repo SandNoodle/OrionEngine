@@ -29,7 +29,7 @@ namespace Orion::Engine::Memory
 			return nullptr;
 		}
 
-		ConstructItem(region);
+		ConstructItemByArgs(region);
 		region->previous = previous_region;
 		region->data     = reinterpret_cast<Byte*>(region) + arena_region_header_size;
 		region->capacity = arena_region_data_size;
