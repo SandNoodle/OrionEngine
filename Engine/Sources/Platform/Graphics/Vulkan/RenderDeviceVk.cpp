@@ -828,8 +828,8 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// TODO(SandNoodle): Get the config as a parameter OR pass the window (and take ownership).
 		PlatformWindowConfig window_config{
 			.title         = String(ORION_ENGINE_NAME),
-			.width         = 1920,
-			.height        = 1080,
+			.width         = 1280,
+			.height        = 720,
 			.position_x    = 0,
 			.position_y    = 0,
 			.is_visible    = true,

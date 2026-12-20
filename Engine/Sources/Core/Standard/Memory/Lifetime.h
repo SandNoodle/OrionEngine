@@ -69,7 +69,7 @@ namespace Orion::Engine::Memory
 	/// @param[IN, REQUIRED] dst Destination address where the element will be constructed.
 	/// @param[IN, REQUIRED] item Element to construct.
 	/// @{
-	template <typename SourceItemType, typename DestinationItemType = SourceItemType, typename SizeType = USize>
+	template <typename SourceItemType, typename DestinationItemType = SourceItemType>
 	ORION_FORCE_INLINE void ConstructItem(DestinationItemType* dst, const SourceItemType& item) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(dst);
@@ -79,7 +79,7 @@ namespace Orion::Engine::Memory
 			::new (static_cast<void*>(dst)) DestinationItemType(item);
 		}
 	}
-	template <typename SourceItemType, typename DestinationItemType = SourceItemType, typename SizeType = USize>
+	template <typename SourceItemType, typename DestinationItemType = SourceItemType>
 	ORION_FORCE_INLINE void ConstructItem(DestinationItemType* dst, SourceItemType&& item) noexcept
 	{
 		ORION_ASSERT_DEBUG_SLOW(dst);

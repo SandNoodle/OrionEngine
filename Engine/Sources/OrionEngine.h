@@ -135,6 +135,12 @@ static constexpr bool k_orion_build_distribution = true;
 #define ORION_KILOBYTES(x) ((x) * 1024ULL)
 #define ORION_BYTES(x) ((x))
 
+// TODO(SandNoodle): Introduce unit conversion instead of hardcoding these magic numbers.
+#define ORION_NANOSECONDS(x) ((x))
+#define ORION_MICROSECONDS(x) ((x) * 1'000LL)
+#define ORION_MILLISECONDS(x) ((x) * 1'000'000LL)
+#define ORION_SECONDS(x) ((x) * 1'000'000'000LL)
+
 // ---- [ Miscellaneous ] ----
 #define ORION_EXIT_SUCCESS 0
 #define ORION_EXIT_FAILURE 1

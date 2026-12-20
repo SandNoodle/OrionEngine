@@ -300,6 +300,42 @@ namespace Orion::Engine::Platform
 	{
 		ORION_NOT_IMPLEMENTED();
 	}
+
+	PlatformConditionVariableHandle ConditionVariableCreate() noexcept
+	{
+		ORION_NOT_IMPLEMENTED();
+		return nullptr;
+	}
+
+	void ConditionVariableDestroy([[maybe_unused]] PlatformConditionVariableHandle condition_variable) noexcept
+	{
+		ORION_NOT_IMPLEMENTED();
+	}
+
+	void ConditionVariableNotifyOne([[maybe_unused]] PlatformConditionVariableHandle condition_variable)
+	{
+		ORION_NOT_IMPLEMENTED();
+	}
+
+	void ConditionVariableNotifyAll([[maybe_unused]] PlatformConditionVariableHandle condition_variable)
+	{
+		ORION_NOT_IMPLEMENTED();
+	}
+
+	Bool8 ConditionVariableWait([[maybe_unused]] PlatformConditionVariableHandle condition_variable,
+	                            [[maybe_unused]] PlatformMutexHandle mutex) noexcept
+	{
+		ORION_NOT_IMPLEMENTED();
+		return false;
+	}
+
+	Bool8 ConditionVariableWaitFor([[maybe_unused]] PlatformConditionVariableHandle condition_variable,
+	                               [[maybe_unused]] PlatformMutexHandle mutex,
+	                               [[maybe_unused]] UInt64 nanoseconds) noexcept
+	{
+		ORION_NOT_IMPLEMENTED();
+		return false;
+	}
 }  // namespace Orion::Engine::Platform
 
 #endif  // ORION_PLATFORM_LINUX

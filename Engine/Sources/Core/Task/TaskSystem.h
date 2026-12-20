@@ -2,10 +2,11 @@
 
 #include "OrionEngine.h"
 
-#include "Core/Standard/Containers/Vector.h"
 #include "Core/Standard/Math/Limits.h"
 #include "Core/Standard/Memory/Allocators/ArenaAllocator.h"
 #include "Core/Standard/Threads/Atomic.h"
+#include "Core/Standard/Threads/ConditionVariable.h"
+#include "Core/Standard/Threads/Mutex.h"
 #include "Core/Task/TaskQueue.h"
 #include "Platform/Platform.h"
 
@@ -34,6 +35,8 @@ namespace Orion::Engine::Task
 		Memory::ArenaAllocator _worker_thread_allocator{};
 		Internal::TaskWorkerThread* _worker_threads{ nullptr };
 		SizeType _worker_threads_count{ 0UL };
+		Thread::Mutex _worker_thread_sleep_mutex{};
+		Thread::ConditionVariable _worker_thread_wake_signal{};
 
 		public:
 		TaskSystem()                         = default;

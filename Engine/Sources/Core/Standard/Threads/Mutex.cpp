@@ -29,4 +29,9 @@ namespace Orion::Engine::Thread
 	{
 		return Platform::MutexUnlock(_mutex_handle);
 	}
+
+	Platform::PlatformMutexHandle Mutex::NativeHandle() noexcept
+	{
+		return _mutex_handle;
+	}
 }  // namespace Orion::Engine::Thread

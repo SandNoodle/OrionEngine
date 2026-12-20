@@ -44,6 +44,8 @@ set(OrionEngine_SOURCES
         Sources/Core/Standard/Memory/Allocators/PlatformAllocator.h
         Sources/Core/Standard/Memory/Lifetime.h
         Sources/Core/Standard/Threads/Atomic.h
+        Sources/Core/Standard/Threads/ConditionVariable.cpp
+        Sources/Core/Standard/Threads/ConditionVariable.h
         Sources/Core/Standard/Threads/Mutex.cpp
         Sources/Core/Standard/Threads/Mutex.h
         Sources/Core/Standard/Traits/FundamentalTypes.h

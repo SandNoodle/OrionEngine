@@ -124,6 +124,7 @@ namespace Orion::Engine::Task
 
 		ORION_LOG_INFO("[TaskSystem] Shutting down.");
 		_is_running.Store(false, Thread::MemoryOrder::SequentiallyConsistent);
+		_worker_thread_wake_signal.NotifyAll();
 
 		for (USize index = 0; index < _worker_threads_count; ++index) {
 			Platform::PlatformThreadHandle thread_handle = _worker_threads[index].thread_handle;
@@ -164,6 +165,8 @@ namespace Orion::Engine::Task
 			// TODO(SandNoodle): Destroy.
 			return nullptr;
 		}
+
+		_worker_thread_wake_signal.NotifyOne();
 
 		return task;
 	}
@@ -208,8 +211,9 @@ namespace Orion::Engine::Task
 			// 4. ...no tasks to steal - try to pull a task from the low priority queue...
 			// TODO(SandNoodle): Implement the low-priority queue.
 
-			// 5. ...and if that failed, just busy spin until (either) a timeout or worker is woken up.
-			// TODO(SandNoodle): Wait/Spin until thread is waken up.
+			// 5. ...and if that failed, just sleep until timeout occurs or worker is woken up.
+			Thread::UniqueLock sleep_lock{ _worker_thread_sleep_mutex };
+			_worker_thread_wake_signal.WaitFor(sleep_lock, ORION_MICROSECONDS(100));
 		}
 	}
 

@@ -57,8 +57,11 @@ namespace Orion::Engine::Platform
 	/// @brief Pointer to a function to be executed by the PlatformThread.
 	using PlatformThreadFn = Function<void(void*)>;
 
-	/// @brief Represents a handle to a platform's mutex primitive.
+	/// @brief Represents a handle to platform's mutex primitive.
 	ORION_DEFINE_OPAQUE_HANDLE(PlatformMutex)
+
+	/// @brief Represents a handle to platform's condition variable primitive.
+	ORION_DEFINE_OPAQUE_HANDLE(PlatformConditionVariable)
 
 	/// @brief Structure describing creation options of Platform's native window.
 	struct PlatformWindowConfig
@@ -167,7 +170,7 @@ namespace Orion::Engine::Platform
 	void ThreadDetach(PlatformThreadHandle thread) noexcept;
 
 	/// @brief Queries the underlying platform and suspends the calling thread for \p nanoseconds.
-	/// @param[IN, REQUIRED] nanoseconds Duration (in milliseconds) of the thread suspension.
+	/// @param[IN, REQUIRED] nanoseconds Duration of the thread suspension.
 	/// @warning Suspension may NOT be exact on some platforms due to thread scheduling.
 	void ThreadSleep(UInt64 nanoseconds) noexcept;
 
@@ -182,7 +185,7 @@ namespace Orion::Engine::Platform
 	/// @warning DO NOT USE DIRECTLY! All mutex operations should be handled through the Mutex class.
 	[[nodiscard]] PlatformMutexHandle MutexCreate() noexcept;
 
-	/// @brief Queries the underlying platform and creates a new mutex primitive.
+	/// @brief Queries the underlying platform and destroys given mutex primitive.
 	/// @param[IN, REQUIRED] mutex Mutex to be destroyed.
 	/// @warning DO NOT USE DIRECTLY! All mutex operations should be handled through the Mutex class.
 	void MutexDestroy(PlatformMutexHandle mutex) noexcept;
@@ -197,6 +200,48 @@ namespace Orion::Engine::Platform
 	/// @param[IN, REQUIRED] mutex Mutex to be locked.
 	/// @return Returns true if the operation succeeded, false otherwise.
 	[[nodiscard]] Bool8 MutexUnlock(PlatformMutexHandle mutex) noexcept;
+
+	/// @brief Queries the underlying platform and creates a new condition variable primitive.
+	/// @warning DO NOT USE DIRECTLY! All ConditionVariable operations should be handled through the ConditionVariable
+	/// class.
+	[[nodiscard]] PlatformConditionVariableHandle ConditionVariableCreate() noexcept;
+
+	/// @brief Queries the underlying platform and destroys given condition variable primitive.
+	/// @param[IN, REQUIRED] condition_variable Condition Variable to be destroyed.
+	/// @warning DO NOT USE DIRECTLY! All ConditionVariable operations should be handled through the ConditionVariable
+	/// class.
+	void ConditionVariableDestroy(PlatformConditionVariableHandle condition_variable) noexcept;
+
+	/// @brief Queries the underlying platform and notifies one thread waiting on this \p condition_variable.
+	/// @param[IN, REQUIRED] condition_variable Condition variable on which threads currently wait.
+	/// @warning DO NOT USE DIRECTLY! All ConditionVariable operations should be handled through the ConditionVariable
+	/// class.
+	void ConditionVariableNotifyOne(PlatformConditionVariableHandle condition_variable);
+
+	/// @brief Queries the underlying platform and notifies all threads waiting on this \p condition_variable.
+	/// @param[IN, REQUIRED] condition_variable Condition variable on which threads currently wait.
+	/// @warning DO NOT USE DIRECTLY! All ConditionVariable operations should be handled through the ConditionVariable
+	/// class.
+	void ConditionVariableNotifyAll(PlatformConditionVariableHandle condition_variable);
+
+	/// @brief Queries the underlying platform and waits until \p condition_variable is signaled.
+	/// @param[IN, REQUIRED] condition_variable Condition variable to wait on.
+	/// @param[IN, REQUIRED] mutex Mutex to be locked by the condition variable.
+	/// @return Returns true if the operation succeeded, false otherwise.
+	/// @warning DO NOT USE DIRECTLY! All ConditionVariable operations should be handled through the ConditionVariable
+	/// class.
+	Bool8 ConditionVariableWait(PlatformConditionVariableHandle condition_variable, PlatformMutexHandle mutex) noexcept;
+
+	/// @brief Queries the underlying platform and waits until \p condition_variable is signaled or timeout occurs.
+	/// @param[IN, REQUIRED] condition_variable Condition variable to wait on.
+	/// @param[IN, REQUIRED] mutex Mutex to be locked by the condition variable.
+	/// @param[IN, REQUIRED] nanoseconds Duration of the wait.
+	/// @return Returns true if the operation succeeded, false otherwise (i.e. timeout occurred).
+	/// @warning DO NOT USE DIRECTLY! All ConditionVariable operations should be handled through the ConditionVariable
+	/// class.
+	Bool8 ConditionVariableWaitFor(PlatformConditionVariableHandle condition_variable,
+	                               PlatformMutexHandle mutex,
+	                               UInt64 nanoseconds) noexcept;
 
 	/// @brief Queries the underlying platform and attempts to create a native window.
 	/// @param[IN, REQUIRED] config Configuration options for the window.

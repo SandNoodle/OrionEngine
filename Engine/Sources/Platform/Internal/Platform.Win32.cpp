@@ -23,6 +23,7 @@ namespace Orion::Engine::Platform
 
 		Memory::ArenaAllocator thread_allocator;
 		Memory::ArenaAllocator mutex_allocator;
+		Memory::ArenaAllocator condition_variable_allocator;
 
 		LARGE_INTEGER clock_start_time;
 		UINT timer_period_resolution;
@@ -40,7 +41,12 @@ namespace Orion::Engine::Platform
 
 	struct PlatformMutex
 	{
-		HANDLE handle;
+		SRWLOCK handle;
+	};
+
+	struct PlatformConditionVariable
+	{
+		CONDITION_VARIABLE handle;
 	};
 
 	[[nodiscard]] static constexpr CString SanitizePath(StringView path, StringView suffix = StringView()) noexcept
@@ -119,6 +125,7 @@ namespace Orion::Engine::Platform
 		platform_state.is_initialized = false;
 		platform_state.thread_allocator.FreeAll();
 		platform_state.mutex_allocator.FreeAll();
+		platform_state.condition_variable_allocator.FreeAll();
 
 		return true;
 	}
@@ -472,39 +479,85 @@ namespace Orion::Engine::Platform
 			return nullptr;
 		}
 
-		LPSECURITY_ATTRIBUTES security_attributes = nullptr;
-		WINBOOL is_initial_owner                  = false;
-		LPCSTR mutex_name                         = nullptr;
-		mutex->handle                             = CreateMutexA(security_attributes, is_initial_owner, mutex_name);
-		if (!mutex->handle) {
-			return nullptr;
-		}
-
+		InitializeSRWLock(&mutex->handle);
 		return mutex;
 	}
 
 	void MutexDestroy(PlatformMutexHandle mutex) noexcept
 	{
-		if (mutex && mutex->handle) {
-			WaitForSingleObject(mutex->handle, INFINITE);
-			CloseHandle(mutex->handle);
-			mutex->handle = nullptr;
+		if (mutex) {
 			Memory::FreeDestruct(platform_state.mutex_allocator, mutex);
+			mutex = nullptr;
 		}
 	}
 
 	Bool8 MutexLock(PlatformMutexHandle mutex) noexcept
 	{
-		if (mutex && mutex->handle) {
-			return WaitForSingleObject(mutex->handle, INFINITE) == WAIT_OBJECT_0;
+		if (mutex) {
+			AcquireSRWLockExclusive(&mutex->handle);
+			return true;
 		}
 		return false;
 	}
 
 	Bool8 MutexUnlock(PlatformMutexHandle mutex) noexcept
 	{
-		if (mutex && mutex->handle) {
-			return ReleaseMutex(mutex->handle) != 0;
+		if (mutex) {
+			ReleaseSRWLockExclusive(&mutex->handle);
+			return true;
+		}
+		return false;
+	}
+
+	PlatformConditionVariableHandle ConditionVariableCreate() noexcept
+	{
+		PlatformConditionVariableHandle condition_variable
+		    = Memory::AllocateConstruct<PlatformConditionVariable>(platform_state.condition_variable_allocator);
+		if (!condition_variable) [[unlikely]] {
+			return nullptr;
+		}
+		InitializeConditionVariable(&condition_variable->handle);
+		return condition_variable;
+	}
+
+	void ConditionVariableDestroy(PlatformConditionVariableHandle condition_variable) noexcept
+	{
+		if (condition_variable) {
+			Memory::FreeDestruct(platform_state.condition_variable_allocator, condition_variable);
+			condition_variable = nullptr;
+		}
+	}
+
+	void ConditionVariableNotifyOne(PlatformConditionVariableHandle condition_variable)
+	{
+		if (condition_variable) {
+			WakeConditionVariable(&condition_variable->handle);
+		}
+	}
+
+	void ConditionVariableNotifyAll(PlatformConditionVariableHandle condition_variable)
+	{
+		if (condition_variable) {
+			WakeAllConditionVariable(&condition_variable->handle);
+		}
+	}
+
+	Bool8 ConditionVariableWait(PlatformConditionVariableHandle condition_variable, PlatformMutexHandle mutex) noexcept
+	{
+		if (condition_variable && mutex) {
+			return SleepConditionVariableSRW(&condition_variable->handle, &mutex->handle, INFINITE, 0) != 0;
+		}
+		return false;
+	}
+
+	Bool8 ConditionVariableWaitFor(PlatformConditionVariableHandle condition_variable,
+	                               PlatformMutexHandle mutex,
+	                               UInt64 nanoseconds) noexcept
+	{
+		if (condition_variable && mutex) {
+			// TODO(SandNoodle): Introduce unit conversion instead of hardcoding this magic number.
+			DWORD milliseconds = static_cast<DWORD>(nanoseconds) / 1'000'000;
+			return SleepConditionVariableSRW(&condition_variable->handle, &mutex->handle, milliseconds, 0) != 0;
 		}
 		return false;
 	}

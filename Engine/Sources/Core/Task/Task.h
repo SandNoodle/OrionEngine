@@ -70,25 +70,27 @@ namespace Orion::Engine::Task
 		Task& operator=(const ThisType&) noexcept = delete;
 		Task& operator=(ThisType&&) noexcept      = delete;
 
-		/// @brief TODO
-		/// @param [IN, REQUIRED] size_in_bytes
-		/// @returns
+		/// @brief Allocates and constructs a new Task.
+		/// @param [IN, REQUIRED] size_in_bytes Amount of bytes to allocate.
+		/// @return Returns pointer to a new task if successful, nullptr otherwise.
 		void* operator new(USize size_in_bytes);
 
-		/// @brief TODO
-		/// @param [IN, REQUIRED] ptr
-		/// @param [IN, REQUIRED] size_in_bytes
+		/// @brief Destructs previously allocated Task.
+		/// @param [IN, REQUIRED] ptr Pointer to the allocated Task.
+		/// @param [IN, REQUIRED] size_in_bytes Amount of bytes to deallocate.
 		void operator delete(void* ptr, USize size_in_bytes);
 
-		/// @brief TODO
-		/// @param [IN, REQUIRED] function
-		/// @returns
+		/// @brief Creates a new Task and associates a given \p function with it.
+		/// @param [IN, REQUIRED] function Function to be associated with the Task.
+		/// @return Returns a valid handle to the Task if successful, nullptr otherwise.
 		[[nodiscard]] static TaskHandle Create(TaskFunction function) noexcept;
 
-		/// @brief TODO
+		/// @brief Executes the underlying function associated with the Task.
+		/// @detail Also sets the TaskState.
 		void Execute() noexcept;
 
-		/// @brief TODO
+		/// @brief Explicitly sets the \p state of the Task.
+		/// @param[IN, REQUIRED] state State to be set.
 		void SetState(TaskState state) noexcept;
 	};
 }  // namespace Orion::Engine::Task

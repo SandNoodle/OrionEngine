@@ -125,10 +125,6 @@ namespace Orion::Engine
 		CommandLineArguments command_line_arguments = ParseCommandLineArguments(argc, argv);
 
 		// -------------------------------------------------------------------------------- //
-		// Pre-Initialization: Setup underlying Platform.
-		// -------------------------------------------------------------------------------- //
-
-		// -------------------------------------------------------------------------------- //
 		// Early Initialization: Critical Engine Systems.
 		// -------------------------------------------------------------------------------- //
 		Bool8 is_logger_initialized = _logger_system.Initialize();
