@@ -5,14 +5,14 @@
 #include "Core/Standard/Traits/TypeComparison.h"
 
 #if defined(ORION_GRAPHICS_VULKAN)
-#include "Platform/Graphics/Vulkan/RenderDeviceVk.h"
+#include "Render/Backend/Vulkan/RenderDeviceVk.h"
 #endif
 
 #if defined(ORION_GRAPHICS_NONE)
-#include "Platform/Graphics/None/RenderDeviceNone.h"
+#include "Render/Backend/None/RenderDeviceNone.h"
 #endif
 
-namespace Orion::Engine::Platform::Graphics
+namespace Orion::Engine::Render::Backend
 {
 	/// @brief Concept that is satisfied by a types that abstract a graphic API under a Render Hardware Interface (RHI).
 	template <typename RenderDeviceT>
@@ -30,4 +30,4 @@ namespace Orion::Engine::Platform::Graphics
 	              "RenderDeviceNone does not meet the requirements of being a RenderDevice.");
 	using RenderDevice = None::RenderDeviceNone;
 #endif
-}  // namespace Orion::Engine::Platform::Graphics
+}  // namespace Orion::Engine::Render::Backend

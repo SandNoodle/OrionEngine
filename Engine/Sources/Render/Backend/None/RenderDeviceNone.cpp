@@ -1,9 +1,9 @@
 #if defined(ORION_GRAPHICS_NONE)
-#include "Platform/Graphics/None/RenderDeviceNone.h"
+#include "Render/Backend/None/RenderDeviceNone.h"
 
 #include "Core/Assert.h"
 
-namespace Orion::Engine::Platform::Graphics::None
+namespace Orion::Engine::Backend::Graphics::None
 {
 	Bool8 RenderDeviceNone::Initialize() noexcept
 	{
@@ -14,6 +14,6 @@ namespace Orion::Engine::Platform::Graphics::None
 	{
 		return true;
 	}
-}  // namespace Orion::Engine::Platform::Graphics::None
+}  // namespace Orion::Engine::Backend::Graphics::None
 
 #endif

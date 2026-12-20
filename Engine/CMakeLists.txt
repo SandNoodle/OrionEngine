@@ -73,11 +73,6 @@ set(OrionEngine_SOURCES
         Sources/Platform/FileSystem/FileSystem.cpp
         Sources/Platform/FileSystem/FileSystem.h
         Sources/Platform/FileSystem/StorageProvider.h
-        Sources/Platform/Graphics/None/RenderDeviceNone.cpp
-        Sources/Platform/Graphics/None/RenderDeviceNone.h
-        Sources/Platform/Graphics/Vulkan/RenderDeviceVk.cpp
-        Sources/Platform/Graphics/Vulkan/RenderDeviceVk.h
-        Sources/Platform/Graphics/RenderDevice.h
         Sources/Platform/Internal/Compiler.Clang.h
         Sources/Platform/Internal/Compiler.Gcc.h
         Sources/Platform/Internal/Compiler.Msvc.h
@@ -88,6 +83,11 @@ set(OrionEngine_SOURCES
         Sources/Platform/Compiler.h
         Sources/Platform/Memory.h
         Sources/Platform/Platform.h
+        Sources/Render/Backend/None/RenderDeviceNone.cpp
+        Sources/Render/Backend/None/RenderDeviceNone.h
+        Sources/Render/Backend/Vulkan/RenderDeviceVk.cpp
+        Sources/Render/Backend/Vulkan/RenderDeviceVk.h
+        Sources/Render/Backend/RenderDevice.h
         Sources/Application.h
         Sources/EngineEntry.cpp
         Sources/EngineEntry.h

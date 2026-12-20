@@ -2,7 +2,7 @@
 
 #if defined(ORION_GRAPHICS_NONE)
 
-namespace Orion::Engine::Platform::Graphics::None
+namespace Orion::Engine::Backend::Graphics::None
 {
 	class RenderDeviceNone
 	{
@@ -18,6 +18,6 @@ namespace Orion::Engine::Platform::Graphics::None
 		/// @warning Must be called exactly once!
 		[[nodiscard]] Bool8 Shutdown() noexcept;
 	};
-}  // namespace Orion::Engine::Platform::Graphics::None
+}  // namespace Orion::Engine::Backend::Graphics::None
 
 #endif

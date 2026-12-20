@@ -12,7 +12,7 @@
 #include "vk_mem_alloc.h"
 // clang-format on
 
-namespace Orion::Engine::Platform::Graphics::Vulkan
+namespace Orion::Engine::Render::Backend::Vulkan
 {
 	/// @brief Represents thin-abstraction over common Vulkan swapchain structures.
 	struct SwapchainVk
@@ -58,6 +58,6 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		/// @warning Must be called exactly once!
 		[[nodiscard]] Bool8 Shutdown() noexcept;
 	};
-}  // namespace Orion::Engine::Platform::Graphics::Vulkan
+}  // namespace Orion::Engine::Render::Backend::Vulkan
 
 #endif  // ORION_GRAPHICS_VULKAN

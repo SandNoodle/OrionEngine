@@ -8,7 +8,7 @@
 #include "Core/Standard/Memory/Allocators/ArenaAllocator.h"
 #include "Core/Task/TaskSystem.h"
 #include "Platform/FileSystem/FileSystem.h"
-#include "Platform/Graphics/RenderDevice.h"
+#include "Render/Backend/RenderDevice.h"
 
 namespace Orion::Engine
 {
@@ -51,7 +51,7 @@ namespace Orion::Engine
 		IApplication* _application{ nullptr };
 
 		Task::TaskSystem _task_system;
-		Platform::Graphics::RenderDevice _render_device;
+		Render::Backend::RenderDevice _render_device;
 		Platform::FileSystem::FileSystem _file_system;
 		Logger::LoggerSystem _logger_system;
 

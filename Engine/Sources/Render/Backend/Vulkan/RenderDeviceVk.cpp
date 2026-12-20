@@ -1,5 +1,5 @@
 #if defined(ORION_GRAPHICS_VULKAN)
-#include "Platform/Graphics/Vulkan/RenderDeviceVk.h"
+#include "Render/Backend/Vulkan/RenderDeviceVk.h"
 
 #include "Core/Console/ConsoleSystem.h"
 #include "Core/Log/Logger.h"
@@ -19,7 +19,7 @@ ORION_IGNORE_ALL_WARNINGS_BEGIN
 
 ORION_IGNORE_ALL_WARNINGS_END
 
-namespace Orion::Engine::Platform::Graphics::Vulkan
+namespace Orion::Engine::Render::Backend::Vulkan
 {
 	// NOLINTNEXTLINE(readability-identifier-naming)
 	static Console::AutoConsoleVariable<Bool8> CVAR_Vulkan_EnableValidation(
@@ -132,7 +132,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		};
 
 		// Query the available VkInstance extensions, and check if all (requested) extensions are supported.
-		Vector<CString> required_extensions = Internal::Vulkan::RequiredInstanceExtensionsForPlatform();
+		Vector<CString> required_extensions = Platform::Internal::Vulkan::RequiredInstanceExtensionsForPlatform();
 		{
 			// NOTE: Platform at the very least should return presentation extension!
 			if (required_extensions.Size() == 0) {
@@ -826,7 +826,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// Stage: Create Window.
 		// -------------------------------------------------------------------------------- //
 		// TODO(SandNoodle): Get the config as a parameter OR pass the window (and take ownership).
-		PlatformWindowConfig window_config{
+		Platform::PlatformWindowConfig window_config{
 			.title         = String(ORION_ENGINE_NAME),
 			.width         = 1280,
 			.height        = 720,
@@ -836,7 +836,7 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 			.is_resizable  = true,
 			.is_fullscreen = false,
 		};
-		PlatformWindowHandle window = WindowCreate(Move(window_config));
+		Platform::PlatformWindowHandle window = WindowCreate(Move(window_config));
 		ORION_VULKAN_CHECK_INITIALIZED(window);
 
 		// -------------------------------------------------------------------------------- //
@@ -870,8 +870,8 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		// -------------------------------------------------------------------------------- //
 		// Stage: Create surface (VkSurfaceKHR)
 		// -------------------------------------------------------------------------------- //
-		Internal::Vulkan::VulkanSurfaceHandle surface_handle
-		    = Internal::Vulkan::CreateWindowSurface(instance, WindowNativeHandle(window));
+		Platform::Internal::Vulkan::VulkanSurfaceHandle surface_handle
+		    = Platform::Internal::Vulkan::CreateWindowSurface(instance, WindowNativeHandle(window));
 		VkSurfaceKHR surface = static_cast<VkSurfaceKHR>(surface_handle);
 		ORION_VULKAN_CHECK_INITIALIZED(surface);
 
@@ -979,6 +979,6 @@ namespace Orion::Engine::Platform::Graphics::Vulkan
 		}
 #undef ORION_VULKAN_RESULT_CASE
 	}
-}  // namespace Orion::Engine::Platform::Graphics::Vulkan
+}  // namespace Orion::Engine::Render::Backend::Vulkan
 
 #endif  // ORION_GRAPHICS_VULKAN
