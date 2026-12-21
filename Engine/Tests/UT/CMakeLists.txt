@@ -37,6 +37,7 @@ set(OrionEngine_UT_SOURCES
         Core/Standard/Containers/StringTests.cpp
         Core/Standard/Containers/VectorTests.cpp
         Core/Standard/Memory/Allocators/ArenaAllocatorTests.cpp
+        Core/Standard/Memory/Allocators/PlatformAllocatorTests.cpp
         Core/Standard/Threads/AtomicTests.cpp
         Core/Standard/Traits/FundamentalTypesTests.cpp
         Core/Standard/Traits/TypeComparisonTests.cpp
