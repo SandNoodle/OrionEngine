@@ -7,8 +7,8 @@ namespace Orion::Engine
 	struct TypeConstant
 	{
 		public:
+		using ThisType  = TypeConstant;
 		using ValueType = T;
-		using Type      = TypeConstant;
 
 		static constexpr ValueType k_value = Value;
 

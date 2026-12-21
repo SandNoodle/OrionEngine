@@ -6,6 +6,7 @@ namespace Orion::Engine::Traits
 	{
 		// clang-format off
 		template <typename T> struct TypeIdentity { using Type = T; };
+		template <class...> using VoidType = void;
 		// clang-format on
 
 		// clang-format off
@@ -92,8 +93,27 @@ namespace Orion::Engine::Traits
 		template <typename T> inline constexpr bool IsPointer<volatile T*>       = true;
 		template <typename T> inline constexpr bool IsPointer<const volatile T*> = true;
 		// clang-format on
+
+		// clang-format off
+		template <typename T> inline constexpr bool IsUnboundedArray                = false;
+		template <typename T> inline constexpr bool IsUnboundedArray<T[]>           = true;
+		// clang-format on
+
+		// clang-format off
+		template <typename T> inline constexpr bool IsBoundedArray                = false;
+		template <typename T, USize N> inline constexpr bool IsBoundedArray<T[N]> = true;
+		// clang-format on
 		// NOLINTEND(readability-identifier-naming)
-		//
+
+		/// @brief Evaluate (at the call site) if a given type is complete, i.e. well-formed.
+		/// @return Returns true if a given type T is well-formed, false otherwise.
+		/// @see: https://stackoverflow.com/a/74039411
+		template <typename T, typename _ = decltype([]() {})>
+		consteval bool IsComplete()
+		{
+			return requires { typename VoidType<decltype(sizeof(T))>; };
+		}
+
 		// clang-format off
 		template <bool, class T, class> struct Condition { using Type = T; };
 		template <class T, class F> struct Condition<false, T, F> { using Type = F; };
@@ -178,6 +198,14 @@ namespace Orion::Engine::Traits
 	/// @brief Checks if a given type is a pointer type, evaluating to `true` if it is.
 	template <typename T>
 	inline constexpr bool IsPointer = Internal::IsPointer<T>;
+
+	/// @brief Checks if a given type is an unbounded array type, evaluating to `true` if it is.
+	template <typename T>
+	inline constexpr bool IsUnboundedArray = Internal::IsUnboundedArray<T>;
+
+	/// @brief Checks if a given type is a bounded array type, evaluating to `true` if it is.
+	template <typename T>
+	inline constexpr bool IsBoundedArray = Internal::IsBoundedArray<T>;
 	// NOLINTEND(readability-identifier-naming)
 
 	/// @brief Attempts to perform type conversions to the ones performed when passing function arguments by value.

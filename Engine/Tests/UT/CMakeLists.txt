@@ -36,8 +36,13 @@ set(OrionEngine_UT_SOURCES
         Core/Standard/Containers/StringViewTests.cpp
         Core/Standard/Containers/StringTests.cpp
         Core/Standard/Containers/VectorTests.cpp
-        Core/Standard/Threads/AtomicTests.cpp
         Core/Standard/Memory/Allocators/ArenaAllocatorTests.cpp
+        Core/Standard/Threads/AtomicTests.cpp
+        Core/Standard/Traits/FundamentalTypesTests.cpp
+        Core/Standard/Traits/TypeComparisonTests.cpp
+        Core/Standard/Traits/TypeConstantTests.cpp
+        Core/Standard/Traits/TypePropertiesTests.cpp
+        Core/Standard/Traits/TypeQualifiersTests.cpp
         Core/Task/TaskQueueTests.cpp
         Platform/FileSystem/Storage/LocalStorageTests.cpp
         TestCommon.h

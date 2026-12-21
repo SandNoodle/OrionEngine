@@ -100,11 +100,11 @@ namespace Orion::Engine::Traits
 	template <typename T>
 	concept SignedIntegerKind = Internal::SignedIntegerKind<RemoveConstVolatile<T>>;
 
-	/// @brief Concept that is satisfied by a unsigned integer types (possibly CV-qualified).
+	/// @brief Concept that is satisfied by an unsigned integer types (possibly CV-qualified).
 	template <typename T>
 	concept UnsignedIntegerKind = Internal::UnsignedIntegerKind<RemoveConstVolatile<T>>;
 
-	/// @brief Concept that is satisfied by a integer types (both signed and unsigned; possibly CV-qualified).
+	/// @brief Concept that is satisfied by an integer types (both signed and unsigned; possibly CV-qualified).
 	template <typename T>
 	concept IntegerKind = SignedIntegerKind<T>    //
 	                   || UnsignedIntegerKind<T>  //
@@ -139,4 +139,4 @@ namespace Orion::Engine::Traits
 	                       || EnumKind<T>           //
 	                       || ScopedEnumKind<T>     //
 		;
-}  // namespace Orion::Engine
+}  // namespace Orion::Engine::Traits
